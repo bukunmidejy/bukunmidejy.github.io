@@ -109,9 +109,8 @@ def head(title, desc, path, extra=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=3">
+<link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=4">
 <script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2600)</script>
 {extra}</head>
 """
@@ -168,7 +167,7 @@ def footer():
   <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos</span></div>
 </footer>
 <a class="float-wa" href="{WA_HELLO}" target="_blank" rel="noopener" aria-label="Chat with Zenvoy on WhatsApp">{ICON['wa']}</a>
-<script src="/assets/js/site.js?v=3" defer></script>
+<script src="/assets/js/site.js?v=4" defer></script>
 </body>
 </html>
 """
@@ -259,6 +258,8 @@ def split_words(text):
     """Wraps each word so the headline can rise in word by word."""
     out = []
     for i, w in enumerate(text.split(" ")):
+        if w and w[-1] in ",.!?":
+            w = w[:-1] + f'<span class="pn">{w[-1]}</span>'
         out.append(f'<span class="w"><span style="--i:{i}">{w}</span></span>')
     return " ".join(out)
 

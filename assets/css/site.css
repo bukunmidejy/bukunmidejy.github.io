@@ -1,16 +1,14 @@
 /* Zenvoy Mobility. Colours come from the Zenvoy logo files. */
-@font-face{font-family:"Cormorant";src:url("/assets/fonts/cormorant-latin.woff2") format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212}
-@font-face{font-family:"Cormorant";src:url("/assets/fonts/cormorant-ext.woff2") format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0100-02BA,U+20A0-20C0}
-@font-face{font-family:"DM Sans";src:url("/assets/fonts/dm-sans-latin.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212}
-@font-face{font-family:"DM Sans";src:url("/assets/fonts/dm-sans-ext.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+20A0-20C0}
+@font-face{font-family:"Jakarta";src:url("/assets/fonts/jakarta-latin.woff2") format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Jakarta";src:url("/assets/fonts/jakarta-ext.woff2") format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 :root{
   --cream:#F6F2EA; --cream-2:#EFE8DA; --paper:#FFFDF8; --line:#E2D9C6;
   --forest:#0E4A36; --forest-2:#0A3A2A; --deep:#14281D; --sage:#769587; --sage-soft:#DCE6DF;
   --brass:#B8923A; --brass-dark:#8C6A22;
   --ink:#182821; --muted:#55665D;
-  --serif:"Cormorant",Georgia,"Times New Roman",serif;
-  --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --sans:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --radius:14px; --shadow:0 1px 2px rgba(20,40,29,.06),0 8px 28px rgba(20,40,29,.08);
   --wrap:1160px;
 }
@@ -536,3 +534,25 @@ table.tiers .is-col{background:var(--sage-soft)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;white-space:nowrap}
 .tab-pill{top:auto;height:auto}
+
+/* ===== Plus Jakarta Sans tuning ===== */
+h1,h2,h3{font-weight:700;letter-spacing:-.035em;line-height:1.06}
+h1,.hero-head h1{font-size:clamp(2.3rem,5vw,4.2rem);font-weight:800;letter-spacing:-.045em}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem)}
+h3{font-size:1.2rem;letter-spacing:-.02em}
+.car-name{font-size:1.2rem;letter-spacing:-.02em}
+.car-year{font-size:.72rem}
+.price{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+.uses h3,.uses--cards h3{font-size:1.15rem}
+.qa summary{font-size:1.08rem;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.car-group h2,.notice h2{font-size:1.4rem}
+.gallery-title{font-size:1.3rem}
+.footer-big{font-weight:800;letter-spacing:-.02em}
+.marquee-track{font-weight:700}
+.step-n{font:800 1.05rem var(--sans)}
+.car-noimg span{font:700 1.25rem/1.2 var(--sans);letter-spacing:-.02em}
+body{font-size:16.5px}
+.lead{font-size:1.08rem;line-height:1.65}
+h1,.hero-head h1{letter-spacing:-.03em;word-spacing:.04em}
+h2{letter-spacing:-.025em}
+.split .pn{margin-left:-.14em}
