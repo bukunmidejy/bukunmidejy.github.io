@@ -292,15 +292,13 @@
       var p = prices[car2.value];
       Array.prototype.forEach.call(hoursSel.options, function (o) {
         if (/^\d+$/.test(o.value)) {
-          var ok = !p || p[o.value] !== undefined;
-          o.disabled = !ok; o.hidden = !ok;
           var base = o.value + " hours"; o.textContent = p && p[o.value] ? base + "  \u00B7  " + naira(p[o.value]) : base;
         }
       });
       if (hoursSel.selectedOptions[0] && hoursSel.selectedOptions[0].disabled) hoursSel.value = "";
       var h = hoursSel.value;
       if (p && p[h]) { est.textContent = "From " + naira(p[h]) + " for " + h + " hours"; var sm = document.createElement("small"); sm.textContent = "We confirm your exact price on WhatsApp."; est.appendChild(sm); est.hidden = false; }
-      else if (car2.value && prices[car2.value] === null) { est.textContent = "We send this car's price on WhatsApp."; est.hidden = false; }
+      else if (car2.value && h && h !== "unsure") { est.textContent = "We send your price for this on WhatsApp."; est.hidden = false; }
       else est.hidden = true;
     }
     if (preH) hoursSel.value = preH;

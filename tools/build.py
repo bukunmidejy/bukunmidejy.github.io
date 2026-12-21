@@ -16,10 +16,10 @@ INSTAGRAM = "https://www.instagram.com/ridezenvoy/"
 TIKTOK = "https://www.tiktok.com/@ridezenvoy"
 
 # ---- cars and prices ------------------------------------------------------
-# prices: {hours: naira}. Visitors pick the hours and see that price. None shows "Ask for price".
-# 6-hour prices for the Camry, Prados, LX 570 and GLE were proposed Dec 21 (November 6h cost + about 10%).
+# prices: {hours: naira}. None shows "Ask for price".
+# Cards show one "from" price: the lowest-hours price. The booking form shows a price only where one is listed here.
 CARS = [
-    dict(id="camry-2017", group="everyday", name="Toyota Camry", year="2017", prices={6: 85000, 12: 135000},
+    dict(id="camry-2017", group="everyday", name="Toyota Camry", year="2017", prices={12: 135000},
          line="Smooth and easy. Good for meetings, errands and airport runs.",
          photos=["camry-2017", "camry-2017-rear"], seats="4 passengers"),
     dict(id="electric-comfort", group="electric", name="Electric Comfort", year="", prices={2: 29000, 6: 81000, 8: 106000, 12: 150000},
@@ -31,19 +31,19 @@ CARS = [
     dict(id="electric-premium", group="electric", name="Electric Premium", year="", prices={2: 57000, 6: 156000, 8: 206000, 12: 300000},
          line="Roomy electric MPV with lounge seats. Great for families and guests.",
          photos=["electric-mpv", "electric-inside"], seats="6 passengers"),
-    dict(id="prado-2017", group="suv", name="Toyota Prado", year="2017", prices={6: 105000, 12: 170000},
+    dict(id="prado-2017", group="suv", name="Toyota Prado", year="2017", prices={12: 170000},
          line="Roomy, with screens in the back.",
          photos=["prado-2017", "prado-2017-inside"], seats="6 passengers"),
-    dict(id="prado-2023", group="suv", name="Toyota Prado", year="2023", prices={6: 150000, 12: 225000},
+    dict(id="prado-2023", group="suv", name="Toyota Prado", year="2023", prices={12: 225000},
          line="Spacious and comfortable for long Lagos days.",
          photos=["prado-2023", "prado-2023-inside"], seats="6 passengers"),
     dict(id="prado-2026", group="suv", name="Toyota Prado", year="2026", prices=None,
          line="The newest Prado. Bold outside, modern inside.",
          photos=["prado-2026", "prado-2026-inside"], seats="6 passengers"),
-    dict(id="lexus-lx570", group="luxury", name="Lexus LX 570", year="2019", prices={6: 275000, 12: 495000},
+    dict(id="lexus-lx570", group="luxury", name="Lexus LX 570", year="2019", prices={12: 495000},
          line="Full luxury. Screens in the back. Made for VIP days.",
          photos=["lexus-lx570", "lexus-lx570-front"], seats="6 passengers"),
-    dict(id="gle-450", group="luxury", name="Mercedes-Benz GLE 450", year="2020", prices={6: 285000, 12: 480000},
+    dict(id="gle-450", group="luxury", name="Mercedes-Benz GLE 450", year="2020", prices={12: 480000},
          line="Sleek and powerful, for days that need to impress.",
          photos=[], seats="4 passengers"),
     dict(id="range-rover-2023", group="luxury", name="Range Rover", year="2023", prices=None,
@@ -60,7 +60,7 @@ HOME_CARS = ["camry-2017", "prado-2023", "lexus-lx570", "electric"]
 # ---- helpers ---------------------------------------------------------------
 e = html.escape
 def naira(n): return "&#8358;" + f"{n:,}"
-def default_hours(c): return 12
+def default_hours(c): return min(c["prices"])
 def price_html(c):
     if not c["prices"]: return '<span class="price price--ask">Ask for price</span>'
     h = default_hours(c)
@@ -199,8 +199,7 @@ def car_card(c, compact=False):
     <h3 class="car-name">{e(c['name'])} {yr}</h3>
     <p class="car-line">{e(c['line'])}</p>
     {tiers}
-    {hours_picker(c)}
-    <div class="car-foot">{price_html(c)}<a class="btn btn--small" href="/contact/?car={c['id']}{'&amp;hours=12' if c['prices'] else ''}#book" data-book>Book this car</a></div>
+    <div class="car-foot">{price_html(c)}<a class="btn btn--small" href="/contact/?car={c['id']}{'&amp;hours=' + str(default_hours(c)) if c['prices'] else ''}#book" data-book>Book this car</a></div>
   </div>
 </article>"""
 
@@ -367,7 +366,7 @@ def page_cars():
   <div class="wrap">
     <p class="eyebrow">Cars and prices</p>
     <h1 class="split">{split_words("Our cars")}</h1>
-    <p class="lead">Every car comes with a driver. Pick the hours on a car to see its price. We confirm your exact price on WhatsApp before you ride.</p>
+    <p class="lead">Every car comes with a driver. Each car shows a starting price. We confirm your exact price on WhatsApp before you ride.</p>
     <div class="tabs" role="toolbar" aria-label="Show cars">{tabs}<span class="tab-pill" aria-hidden="true"></span></div>
   </div>
 </section>
@@ -427,7 +426,7 @@ FAQ = [
     ("How do I book?", "Fill in the booking form or send us a message on WhatsApp. Tell us the car, the date, the pickup time and where to pick you up. We reply with your price and confirm your car."),
     ("Does every car come with a driver?", "Yes. Every Zenvoy car comes with a driver, so you just sit back and ride."),
     ("What does the price include?", "The car and a driver. We confirm your exact price before you ride, so there are no surprises."),
-    ("How many hours does a price cover?", "Pick the hours on any car to see its price. Most cars come in 6 or 12 hours, and electric cars also come in 2 and 8 hours. Need it for more than a day? Ask us."),
+    ("How many hours does a price cover?", "Each car shows a starting price and the hours it covers. Tell us how long you need the car in the booking form or on WhatsApp, and we send your exact price."),
     ("Why do the prices say \u201cfrom\u201d?", "Your price depends on the car, how long you need it and where you are going. We give you the exact price on WhatsApp before you book."),
     ("Are prices different in December?", "Yes. Prices go up in December. Message us for this month's price."),
     ("How far ahead should I book?", "As early as you can, especially in December. If you need a car today, message us and we'll check what is free."),
