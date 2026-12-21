@@ -286,25 +286,26 @@
   /* ---- booking form: opens WhatsApp with the details filled in ---- */
   var form = $("#book-form");
   if (form) {
-    var car2 = form.elements.car, hoursSel = form.elements.hours, est = $("#estimate");
+    var city = form.elements.city, car2 = form.elements.car, hoursSel = form.elements.hours, est = $("#estimate");
     var prices = {}; try { prices = JSON.parse(form.getAttribute("data-prices")) || {}; } catch (e) {}
     var qs = new URLSearchParams(location.search), pre = qs.get("car"), preH = qs.get("hours");
     if (pre) for (var i = 0; i < car2.options.length; i++) if (car2.options[i].value === pre) car2.selectedIndex = i;
     function syncHours() {
-      var p = prices[car2.value];
+      var ib = city && city.value === "Ibadan", p = ib ? null : prices[car2.value];
       Array.prototype.forEach.call(hoursSel.options, function (o) {
         if (/^\d+$/.test(o.value)) {
-          var base = o.value + " hours"; o.textContent = p && p[o.value] ? base + "  \u00B7  " + naira(p[o.value]) : base;
+          var base = o.value + " hours"; o.textContent = !ib && p && p[o.value] ? base + "  \u00B7  " + naira(p[o.value]) : base;
         }
       });
       if (hoursSel.selectedOptions[0] && hoursSel.selectedOptions[0].disabled) hoursSel.value = "";
       var h = hoursSel.value;
       if (p && p[h]) { est.textContent = "From " + naira(p[h]) + " for " + h + " hours"; var sm = document.createElement("small"); sm.textContent = "We confirm your exact price on WhatsApp."; est.appendChild(sm); est.hidden = false; }
+      else if (ib && car2.value) { est.textContent = "We send Ibadan prices on WhatsApp."; est.hidden = false; }
       else if (car2.value && h && h !== "unsure") { est.textContent = "We send your price for this on WhatsApp."; est.hidden = false; }
       else est.hidden = true;
     }
     if (preH) hoursSel.value = preH;
-    car2.addEventListener("change", syncHours); hoursSel.addEventListener("change", syncHours); syncHours();
+    if (city) city.addEventListener("change", syncHours); car2.addEventListener("change", syncHours); hoursSel.addEventListener("change", syncHours); syncHours();
     var t = new Date();
     form.elements.date.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
     var niceDate = function (v) { if (!v) return ""; var p = v.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
@@ -320,7 +321,7 @@
       });
       err.hidden = ok; if (!ok) { err.style.animation = "none"; void err.offsetWidth; err.style.animation = ""; return; }
       var f = form.elements, lines = ["Hi Zenvoy, I'd like to book a ride.", "",
-        "Name: " + f.name.value.trim(), "Car: " + car2.options[car2.selectedIndex].text,
+        "Name: " + f.name.value.trim(), "City: " + (city ? city.value : "Lagos"), "Car: " + car2.options[car2.selectedIndex].text,
         "Date: " + niceDate(f.date.value), "Pickup time: " + niceTime(f.time.value), "How long: " + (/^\d+$/.test(hoursSel.value) ? hoursSel.value + " hours" : hoursSel.options[hoursSel.selectedIndex].text), "Pickup place: " + f.from.value.trim()];
       if (f.to.value.trim()) lines.push("Going to: " + f.to.value.trim());
       if (f.note.value.trim()) lines.push("Note: " + f.note.value.trim());

@@ -110,7 +110,7 @@ def head(title, desc, path, extra=""):
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=4">
+<link rel="stylesheet" href="/assets/css/site.css?v=5">
 <script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2600)</script>
 {extra}</head>
 """
@@ -138,7 +138,7 @@ def footer():
   <div class="wrap footer-grid">
     <div>
       <img src="/assets/img/logo/lockup-cream.png" alt="Zenvoy Mobility" width="210" height="44" loading="lazy">
-      <p class="footer-line">Your ride in Lagos, booked in one message.</p>
+      <p class="footer-line">Your ride in Lagos and Ibadan, booked in one message.</p>
     </div>
     <div>
       <h2 class="footer-h">Book or ask</h2>
@@ -164,10 +164,10 @@ def footer():
     </div>
   </div>
   <div class="wrap footer-big" aria-hidden="true" data-reveal>ZENVOY</div>
-  <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos</span></div>
+  <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos and Ibadan</span></div>
 </footer>
 <a class="float-wa" href="{WA_HELLO}" target="_blank" rel="noopener" aria-label="Chat with Zenvoy on WhatsApp">{ICON['wa']}</a>
-<script src="/assets/js/site.js?v=4" defer></script>
+<script src="/assets/js/site.js?v=5" defer></script>
 </body>
 </html>
 """
@@ -215,6 +215,7 @@ def booking_form(title="Book a ride", intro="Fill this in and tap send. It opens
     </div>
     <form class="form" id="book-form" novalidate data-phone="{PHONE_INTL}" data-prices='{e(json.dumps({c["id"]: c["prices"] for c in CARS}))}'>
       <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required maxlength="60"></div>
+      <div class="field"><label for="f-city">City</label><select id="f-city" name="city" required><option value="Lagos">Lagos</option><option value="Ibadan">Ibadan</option></select></div>
       <div class="field"><label for="f-car">Car</label><select id="f-car" name="car" required>{opts}</select></div>
       <div class="field-row">
         <div class="field"><label for="f-date">Date</label><input id="f-date" name="date" type="date" required></div>
@@ -222,7 +223,7 @@ def booking_form(title="Book a ride", intro="Fill this in and tap send. It opens
       </div>
       <div class="field"><label for="f-hours">How long</label><select id="f-hours" name="hours" required><option value="">Choose how long</option><option value="2">2 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="days">More than one day</option><option value="unsure">Not sure, help me choose</option></select></div>
       <p class="estimate" id="estimate" aria-live="polite" hidden></p>
-      <div class="field"><label for="f-from">Pickup place</label><input id="f-from" name="from" placeholder="For example: Lekki Phase 1, or MM Airport" required maxlength="120"></div>
+      <div class="field"><label for="f-from">Pickup place</label><input id="f-from" name="from" placeholder="For example: Lekki Phase 1 or Bodija" required maxlength="120"></div>
       <div class="field"><label for="f-to">Where to <span class="opt">(optional)</span></label><input id="f-to" name="to" maxlength="120"></div>
       <div class="field"><label for="f-note">Anything else <span class="opt">(optional)</span></label><textarea id="f-note" name="note" rows="3" maxlength="400" placeholder="Number of people, flight number, number of days"></textarea></div>
       <p class="form-error" id="form-error" role="alert" hidden>Please fill in your name, car, date, pickup time, how long and pickup place.</p>
@@ -234,10 +235,10 @@ def booking_form(title="Book a ride", intro="Fill this in and tap send. It opens
 
 def jsonld():
     data = {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": SITE + "/#business",
-            "name": "Zenvoy Mobility", "description": "Car and driver hire in Lagos. Book electric cars, a Camry, Prados and luxury SUVs on WhatsApp.",
+            "name": "Zenvoy Mobility", "description": "Car and driver hire in Lagos and Ibadan. Book electric cars, a Camry, Prados and luxury SUVs on WhatsApp.",
             "url": SITE + "/", "telephone": "+" + PHONE_INTL, "email": EMAIL, "image": SITE + "/assets/img/og-cover.jpg",
             "logo": SITE + "/assets/img/logo/mark-forest.png", "priceRange": "&#8358;&#8358;&#8358;",
-            "areaServed": {"@type": "City", "name": "Lagos"},
+            "areaServed": [{"@type": "City", "name": "Lagos"}, {"@type": "City", "name": "Ibadan"}],
             "address": {"@type": "PostalAddress", "addressLocality": "Lagos", "addressCountry": "NG"},
             "sameAs": [INSTAGRAM, TIKTOK]}
     return '<script type="application/ld+json">' + json.dumps(data).replace("&#8358;", "₦") + "</script>\n"
@@ -274,15 +275,15 @@ def page_home():
             ("Weddings and events", "Arrive looking good, and leave without stress.", "prado-2026"),
             ("Business days", "Meetings across town with one car that stays with you.", "camry-2017"),
             ("Nights out", "Concerts, dinners and parties. Your ride is outside when you are ready.", "prado-2023"),
-            ("Guests and family", "Visitors in town? We move them around Lagos for you.", "electric-mpv"),
-            ("Trips out of Lagos", "Ask us. We'll give you a price for the trip.", "prado-2017")]
+            ("Guests and family", "Visitors in town? We move them around for you.", "electric-mpv"),
+            ("Trips out of town", "Ask us. We'll give you a price for the trip.", "prado-2017")]
     use_html = "".join(f'<li class="use"><div class="use-img">{img(ph, "")}</div><div class="use-text"><h3>{a}</h3><p>{b}</p></div></li>' for a, b, ph in uses)
     body = f"""
 <section class="hero hero--stage">
   <div class="wrap hero-head">
     <div class="hero-copy">
-      <p class="eyebrow hero-in" style="--d:.1s">Car and driver hire in Lagos</p>
-      <h1 class="split">{split_words("Your ride in Lagos, booked in one message.")}</h1>
+      <p class="eyebrow hero-in" style="--d:.1s">Car and driver hire in Lagos and Ibadan</p>
+      <h1 class="split">{split_words("Your ride in Lagos and Ibadan, booked in one message.")}</h1>
     </div>
     <div class="hero-aside">
       <p class="lead hero-in" style="--d:.6s">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
@@ -341,7 +342,7 @@ def page_home():
 
 <section class="section">
   <div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">What people book us for</p><h2>Wherever you are going in Lagos.</h2></div></div>
+    <div class="section-head"><div><p class="eyebrow">What people book us for</p><h2>Wherever you are going in Lagos or Ibadan.</h2></div></div>
     <ul class="uses uses--cards">{use_html}</ul>
   </div>
 </section>
@@ -356,7 +357,7 @@ def page_home():
 </section>
 {gallery_dialog()}
 """
-    write("/", head("Zenvoy Mobility | Car and driver hire in Lagos", "Book a car with a driver in Lagos on WhatsApp. Electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570 and luxury SUVs.", "/", jsonld()) + header("/") + body + footer())
+    write("/", head("Zenvoy Mobility | Car and driver hire in Lagos and Ibadan", "Book a car with a driver in Lagos or Ibadan on WhatsApp. Electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570 and luxury SUVs.", "/", jsonld()) + header("/") + body + footer())
 
 def gallery_dialog():
     return f"""<dialog class="gallery" id="gallery" aria-label="Car photos">
@@ -374,7 +375,7 @@ def page_cars():
   <div class="wrap">
     <p class="eyebrow">Cars and prices</p>
     <h1 class="split">{split_words("Our cars")}</h1>
-    <p class="lead">Every car comes with a driver. Each car shows a starting price. We confirm your exact price on WhatsApp before you ride.</p>
+    <p class="lead">Every car comes with a driver. Each car shows a starting price for Lagos. For Ibadan, ask us on WhatsApp. We confirm your exact price on WhatsApp before you ride.</p>
     <div class="tabs" role="toolbar" aria-label="Show cars">{tabs}<span class="tab-pill" aria-hidden="true"></span></div>
   </div>
 </section>
@@ -384,7 +385,7 @@ def page_cars():
 {booking_form("Ready to book?")}
 {gallery_dialog()}
 """
-    write("/cars/", head("Cars and prices | Zenvoy Mobility, Lagos", "See Zenvoy's cars and starting prices: electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570, Mercedes GLE 450, Range Rover and Mercedes Sprinter. Every car comes with a driver.", "/cars/") + header("/cars/") + body + footer())
+    write("/cars/", head("Cars and prices | Zenvoy Mobility, Lagos and Ibadan", "See Zenvoy's cars and starting prices: electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570, Mercedes GLE 450, Range Rover and Mercedes Sprinter. Every car comes with a driver.", "/cars/") + header("/cars/") + body + footer())
 
 def page_corporate():
     points = [("One contact", "Message one number for every ride. No more calling around for drivers."),
@@ -423,7 +424,7 @@ def page_corporate():
   </div>
 </section>
 """
-    write("/corporate/", head("For companies | Zenvoy Mobility, Lagos", "Car and driver hire for companies in Lagos: staff, executives, visiting clients and events. One contact, rates agreed in advance.", "/corporate/") + header("/corporate/") + body + footer())
+    write("/corporate/", head("For companies | Zenvoy Mobility, Lagos and Ibadan", "Car and driver hire for companies in Lagos and Ibadan: staff, executives, visiting clients and events. One contact, rates agreed in advance.", "/corporate/") + header("/corporate/") + body + footer())
 
 FAQ = [
     ("Booking", [
@@ -439,7 +440,8 @@ FAQ = [
     ]),
     ("Trips", [
         ("Do you do airport pickups?", "Yes. Send your flight time and airport, and your driver will be waiting."),
-        ("Do you go outside Lagos?", "Ask us. We'll send you a price for the trip."),
+        ("Do you have cars in Ibadan?", "Yes. You can book a car with a driver in Ibadan too. Message us on WhatsApp for Ibadan prices."),
+        ("Do you go outside Lagos and Ibadan?", "Ask us. We'll send you a price for the trip."),
         ("Do you work with companies?", "Yes. We handle rides for staff, guests and events, with rates agreed upfront."),
     ]),
 ]
@@ -468,7 +470,7 @@ def page_faq():
   </div>
 </section>
 """
-    write("/faq/", head("Questions | Zenvoy Mobility, Lagos", "How to book a car and driver with Zenvoy in Lagos: prices, payment, airport pickups, trips outside Lagos and rides for companies.", "/faq/", '<script type="application/ld+json">' + json.dumps(ld) + "</script>\n") + header("/faq/") + body + footer())
+    write("/faq/", head("Questions | Zenvoy Mobility, Lagos and Ibadan", "How to book a car and driver with Zenvoy in Lagos and Ibadan: prices, payment, airport pickups, trips out of town and rides for companies.", "/faq/", '<script type="application/ld+json">' + json.dumps(ld) + "</script>\n") + header("/faq/") + body + footer())
 
 def page_contact():
     body = f"""
@@ -481,12 +483,12 @@ def page_contact():
     <a class="contact-card" href="tel:+{PHONE_INTL}">{ICON['phone']}<span>Call</span><strong>{PHONE_SHOW}</strong></a>
     <a class="contact-card" href="{INSTAGRAM}" target="_blank" rel="noopener">{ICON['ig']}<span>Instagram</span><strong>@ridezenvoy</strong></a>
     <a class="contact-card" href="{TIKTOK}" target="_blank" rel="noopener">{ICON['tt']}<span>TikTok</span><strong>@ridezenvoy</strong></a>
-    <a class="contact-card" href="mailto:{EMAIL}">{ICON['mail']}<span>Email</span><strong>{EMAIL}</strong></a>
+    <a class="contact-card" href="mailto:{EMAIL}">{ICON['mail']}<span>Email</span><strong>hellozenvoy<wbr>@gmail.com</strong></a>
   </div>
 </section>
 {booking_form()}
 """
-    write("/contact/", head("Contact and booking | Zenvoy Mobility, Lagos", "Book a car with a driver in Lagos. WhatsApp or call 0810 721 7858, or fill in the booking form.", "/contact/") + header("/contact/") + body + footer())
+    write("/contact/", head("Contact and booking | Zenvoy Mobility, Lagos and Ibadan", "Book a car with a driver in Lagos or Ibadan. WhatsApp or call 0810 721 7858, or fill in the booking form.", "/contact/") + header("/contact/") + body + footer())
 
 def page_404():
     body = f"""
