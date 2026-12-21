@@ -380,11 +380,6 @@ def page_cars():
 </section>
 <div class="wrap cars-page">
   <div class="car-list" id="car-list">{cards}</div>
-  <div class="notice">
-    <h2>December prices are different</h2>
-    <p>Prices go up in December. Message us for this month's price before you book.</p>
-    <a class="btn btn--small" href="{WA_HELLO}" target="_blank" rel="noopener">{ICON['wa']}Ask on WhatsApp</a>
-  </div>
 </div>
 {booking_form("Ready to book?")}
 {gallery_dialog()}
@@ -431,31 +426,49 @@ def page_corporate():
     write("/corporate/", head("For companies | Zenvoy Mobility, Lagos", "Car and driver hire for companies in Lagos: staff, executives, visiting clients and events. One contact, rates agreed in advance.", "/corporate/") + header("/corporate/") + body + footer())
 
 FAQ = [
-    ("How do I book?", "Fill in the booking form or send us a message on WhatsApp. Tell us the car, the date, the pickup time and where to pick you up. We reply with your price and confirm your car."),
-    ("Does every car come with a driver?", "Yes. Every Zenvoy car comes with a driver, so you just sit back and ride."),
-    ("What does the price include?", "The car and a driver. We confirm your exact price before you ride, so there are no surprises."),
-    ("How many hours does a price cover?", "Each car shows a starting price and the hours it covers. Tell us how long you need the car in the booking form or on WhatsApp, and we send your exact price."),
-    ("Why do the prices say \u201cfrom\u201d?", "Your price depends on the car, how long you need it and where you are going. We give you the exact price on WhatsApp before you book."),
-    ("Are prices different in December?", "Yes. Prices go up in December. Message us for this month's price."),
-    ("How far ahead should I book?", "As early as you can, especially in December. If you need a car today, message us and we'll check what is free."),
-    ("Do you do airport pickups?", "Yes. Send us your flight time and airport, and your driver will be there."),
-    ("Can I keep a car for more than one day?", "Yes. Tell us how many days you need and we'll send you a price."),
-    ("Do you go outside Lagos?", "Ask us. We'll give you a price for the trip."),
-    ("How do I pay?", "We tell you how to pay when we confirm your booking on WhatsApp."),
-    ("Do you work with companies?", "Yes. See our page for companies, or message us to agree rates for your team."),
+    ("Booking", [
+        ("How do I book?", "Pick a car, then fill in the booking form or send us a message on WhatsApp. We confirm your car and price, and your driver shows up on time."),
+        ("How soon can I get a car?", "Often the same day. Book ahead to get the car you want."),
+        ("Can I book for just a few hours?", "Yes. Electric cars start from 2 hours. Tell us how long you need any car and we'll send your price."),
+        ("Can I keep a car for more than one day?", "Yes. Tell us how many days and we'll send you a price."),
+    ]),
+    ("Price and payment", [
+        ("What does the price include?", "The car and a driver. You get your exact price before you ride, so there are no surprises."),
+        ("Why do prices say \u201cfrom\u201d?", "Your final price depends on the car, how long you need it and where you're going. We confirm it on WhatsApp before you book."),
+        ("How do I pay?", "We share how to pay when we confirm your booking."),
+    ]),
+    ("Trips", [
+        ("Do you do airport pickups?", "Yes. Send your flight time and airport, and your driver will be waiting."),
+        ("Do you go outside Lagos?", "Ask us. We'll send you a price for the trip."),
+        ("Do you work with companies?", "Yes. We handle rides for staff, guests and events, with rates agreed upfront."),
+    ]),
 ]
+FAQ_ALL = [qa for _, items in FAQ for qa in items]
+
 def page_faq():
-    items = "".join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in FAQ)
-    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+    groups = ""
+    for title, items in FAQ:
+        qs = "".join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
+        groups += f'<div class="faq-group"><h2>{e(title)}</h2>{qs}</div>'
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ_ALL]}
     body = f"""
 <section class="page-hero">
-  <div class="wrap narrow"><p class="eyebrow">Questions</p><h1 class="split">{split_words("Good to know")}</h1><p class="lead">Quick answers before you book. Still not sure? Message us.</p></div>
+  <div class="wrap"><p class="eyebrow">Questions</p><h1 class="split">{split_words("Good to know.")}</h1><p class="lead">Quick answers before you book.</p></div>
 </section>
-<section class="section section--tight"><div class="wrap narrow faq">{items}
-  <div class="notice"><h2>Have another question?</h2><p>We reply fast on WhatsApp.</p><a class="btn btn--small" href="{WA_HELLO}" target="_blank" rel="noopener">{ICON['wa']}Message us</a></div>
-</div></section>
+<section class="section section--tight">
+  <div class="wrap faq-grid">
+    <aside class="faq-side">
+      <div class="faq-card">
+        <h2>Still have a question?</h2>
+        <p>We reply fast on WhatsApp.</p>
+        <a class="btn btn--small" href="{WA_HELLO}" target="_blank" rel="noopener">{ICON['wa']}Message us</a>
+      </div>
+    </aside>
+    <div class="faq">{groups}</div>
+  </div>
+</section>
 """
-    write("/faq/", head("Questions | Zenvoy Mobility, Lagos", "How to book a car and driver with Zenvoy in Lagos, what the price includes, airport pickups, December prices and more.", "/faq/", '<script type="application/ld+json">' + json.dumps(ld) + "</script>\n") + header("/faq/") + body + footer())
+    write("/faq/", head("Questions | Zenvoy Mobility, Lagos", "How to book a car and driver with Zenvoy in Lagos: prices, payment, airport pickups, trips outside Lagos and rides for companies.", "/faq/", '<script type="application/ld+json">' + json.dumps(ld) + "</script>\n") + header("/faq/") + body + footer())
 
 def page_contact():
     body = f"""

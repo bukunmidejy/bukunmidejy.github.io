@@ -556,3 +556,25 @@ body{font-size:16.5px}
 h1,.hero-head h1{letter-spacing:-.03em;word-spacing:.04em}
 h2{letter-spacing:-.025em}
 .split .pn{margin-left:-.14em}
+
+/* FAQ layout */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.6fr;gap:56px;align-items:start}
+.faq-side{position:sticky;top:100px}
+.faq-card{margin-top:24px;padding:26px;border-radius:20px;background:var(--forest);color:var(--cream)}
+.faq-card h2{color:var(--cream);font-size:1.3rem;margin-bottom:6px}
+.faq-card p{color:#D5DED8}
+.faq-card .btn{background:var(--cream);color:var(--forest);border-color:var(--cream)}
+.faq-group+.faq-group{margin-top:36px}
+.faq-group>h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-dark);font-weight:700;margin:0 0 14px}
+.faq .qa{margin-bottom:10px}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr;gap:20px}.faq-side{position:static}}
+.page-hero{padding:64px 0 8px}
+.section--tight{padding-top:32px}
+.faq-card{margin-top:0}
+@media (max-width:860px){.faq-side{order:2}}
+@media (max-width:620px){
+  .contact-grid{gap:10px}
+  .contact-card{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:center;padding:16px 18px}
+  .contact-card svg{grid-row:1 / span 2;margin:0;width:24px;height:24px}
+  .contact-card span{font-size:.72rem}
+}
