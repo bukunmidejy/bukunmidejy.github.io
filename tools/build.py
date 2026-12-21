@@ -17,16 +17,20 @@ TIKTOK = "https://www.tiktok.com/@ridezenvoy"
 
 # ---- cars and prices ------------------------------------------------------
 # prices: {hours: naira}. Visitors pick the hours and see that price. None shows "Ask for price".
-# tiers (electric only): Comfort, Executive and Premium prices for 2, 6, 8 and 12 hours.
 # 6-hour prices for the Camry, Prados, LX 570 and GLE were proposed Dec 21 (November 6h cost + about 10%).
 CARS = [
     dict(id="camry-2017", group="everyday", name="Toyota Camry", year="2017", prices={6: 85000, 12: 135000},
          line="Smooth and easy. Good for meetings, errands and airport runs.",
          photos=["camry-2017", "camry-2017-rear"], seats="4 passengers"),
-    dict(id="electric", group="everyday", name="Electric cars", year="Comfort, Executive, Premium", prices={2: 29000, 6: 81000, 8: 106000, 12: 150000},
-         line="Quiet, cool and smooth. Pick the level that suits your day.",
-         photos=["electric-sedan", "electric-mpv", "electric-inside"], seats="4 to 6 passengers",
-         tiers=[("Comfort", (29000, 81000, 106000, 150000)), ("Executive", (44000, 118000, 155000, 225000)), ("Premium", (57000, 156000, 206000, 300000))],),
+    dict(id="electric-comfort", group="electric", name="Electric Comfort", year="", prices={2: 29000, 6: 81000, 8: 106000, 12: 150000},
+         line="Quiet, cool and smooth. Easy everyday rides around Lagos.",
+         photos=["electric-comfort", "electric-comfort-rear"], seats="4 passengers"),
+    dict(id="electric-executive", group="electric", name="Electric Executive", year="", prices={2: 44000, 6: 118000, 8: 155000, 12: 225000},
+         line="A sleek electric sedan for meetings and business days.",
+         photos=["electric-sedan"], seats="4 passengers"),
+    dict(id="electric-premium", group="electric", name="Electric Premium", year="", prices={2: 57000, 6: 156000, 8: 206000, 12: 300000},
+         line="Roomy electric MPV with lounge seats. Great for families and guests.",
+         photos=["electric-mpv", "electric-inside"], seats="6 passengers"),
     dict(id="prado-2017", group="suv", name="Toyota Prado", year="2017", prices={6: 105000, 12: 170000},
          line="Roomy, with screens in the back.",
          photos=["prado-2017", "prado-2017-inside"], seats="6 passengers"),
@@ -46,7 +50,7 @@ CARS = [
          line="Our top ride, for weddings, guests and big moments.",
          photos=[], seats="4 passengers"),
 ]
-GROUPS = [("everyday", "Everyday rides"), ("suv", "Prado SUVs"), ("luxury", "Luxury")]
+GROUPS = [("everyday", "Everyday"), ("electric", "Electric"), ("suv", "Prado SUVs"), ("luxury", "Luxury")]
 TIER_HOURS = (2, 6, 8, 12)
 HOME_CARS = ["camry-2017", "prado-2023", "lexus-lx570", "electric"]
 
@@ -184,7 +188,7 @@ def car_card(c, compact=False):
     thumbs = ""
     if not compact and len(c["photos"]) > 1:
         thumbs = '<div class="car-thumbs">' + "".join(img(p, f'{car_title(c)}, another view', w=200, h=150) for p in c["photos"][1:]) + "</div>"
-    yr = f'<span class="car-year">{e(c["year"])}</span>'
+    yr = f'<span class="car-year">{e(c["year"])}</span>' if c["year"] else ""
     gal = ",".join(c["photos"])
     return f"""<article class="car" id="{c['id']}" data-group="{c['group']}" data-gallery="{gal}" data-title="{e(car_title(c))}" data-reveal>
   <div class="car-media" data-tilt>{pic}{'<button class="car-zoom" type="button" aria-label="See photos of ' + e(car_title(c)) + '">' + ICON['plus'] + '</button>' if c['photos'] else ''}</div>{thumbs}
@@ -485,6 +489,6 @@ def sitemap():
 
 if __name__ == "__main__":
     page_home(); page_cars(); page_corporate(); page_faq(); page_contact(); page_404()
-    for old, new in [("/services/", "/cars/"), ("/electric/", "/cars/#electric"), ("/how-it-works/", "/"), ("/book/", "/contact/#book")]:
+    for old, new in [("/services/", "/cars/"), ("/electric/", "/cars/#electric-comfort"), ("/how-it-works/", "/"), ("/book/", "/contact/#book")]:
         redirect(old, new)
     sitemap()
