@@ -84,55 +84,57 @@
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  /* ---- the rolling car ---- */
+  /* ---- the rolling car: drives in, then cruises while the road and city slide past ---- */
   var car = (function () {
-    var el = $(".roll"); if (!el) return null;
-    var road = $(".road"), wheels = $$(".roll-wheel", el), body = $(".roll-body", el);
-    var R = 42, SRC_W = 760;            /* wheel radius and photo width in the original photo */
-    var rest = 0, base = -1, extra = 0, scrollX = 0, shown = -99999, raf = 0;
-    if (!reduce) el.style.setProperty("--x", "-120vw");
-    function width() { return el.getBoundingClientRect().width; }
-    function restX() { var w = road.clientWidth; return innerWidth < 900 ? (w - width()) / 2 : Math.max(20, w - width() - Math.max(40, (w - 1160) / 2 + 20)); }
+    var el = $(".roll"), stage = $(".stage"); if (!el || !stage) return null;
+    var wheels = $$(".roll-wheel", el), body = $(".roll-body", el);
+    var R = 42, SRC_W = 760;                      /* wheel radius and width in the original photo */
+    var carX = 0, target = 0, dist = 0, v = 0, cruise = 0, boost = 0, last = 0, running = false, visible = true, arrived = false;
+    function geo() { var sw = stage.clientWidth, cw = el.getBoundingClientRect().width; return { sw: sw, cw: cw }; }
+    function restX() { var g = geo(); return innerWidth < 900 ? (g.sw - g.cw) / 2 : g.sw * 0.5 - g.cw * 0.42; }
     function paint() {
-      var x = rest * base + extra + scrollX;
-      var scale = width() / SRC_W;
-      var deg = (x / scale) / R * 57.2958;
-      el.style.setProperty("--x", x.toFixed(1) + "px");
+      var g = geo(), scale = g.cw / SRC_W, travel = dist + carX;
+      el.style.setProperty("--x", carX.toFixed(1) + "px");
+      var deg = (travel / scale / R * 57.2958) % 360;
       wheels.forEach(function (w) { w.style.setProperty("--spin", deg.toFixed(1) + "deg"); });
-      road.style.setProperty("--road", (-x * 0.35).toFixed(1) + "px");
-      var moving = Math.abs(x - shown) > 0.5; shown = x;
-      el.style.setProperty("--bob", moving ? "running" : "paused");
+      stage.style.setProperty("--lane", (-dist % 108).toFixed(1) + "px");
+      stage.style.setProperty("--kerb", (-dist % 60).toFixed(1) + "px");
+      stage.style.setProperty("--sx1", (-(dist * 0.06) % 600).toFixed(1) + "px");
+      stage.style.setProperty("--sx2", (-(dist * 0.16) % 600).toFixed(1) + "px");
     }
-    function tween(from, to, ms, ease, set, done) {
-      var t0 = performance.now();
-      cancelAnimationFrame(raf);
-      (function step(now) {
-        var t = Math.min(1, (now - t0) / ms);
-        set(from + (to - from) * ease(t)); paint();
-        if (t < 1) raf = requestAnimationFrame(step); else { paint(); if (done) done(); }
-      })(t0);
+    /* the skylines are 110% wide and repeat visually enough; keep their shift small */
+    function frame(now) {
+      if (!running) return;
+      var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      boost *= Math.pow(0.12, dt);                /* scroll and taps fade out */
+      var want = cruise + boost;
+      v += (want - v) * Math.min(1, dt * 3);
+      dist += v * dt;
+      if (!arrived) { carX += (target - carX) * Math.min(1, dt * 2.2); if (Math.abs(target - carX) < 0.6) { carX = target; arrived = true; } }
+      paint();
+      requestAnimationFrame(frame);
     }
-    var outQuart = function (t) { return 1 - Math.pow(1 - t, 4); };
-    var inOut = function (t) { return t < .5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; };
-    function place() { rest = restX(); if (base === 1) paint(); }
-    window.addEventListener("resize", place);
-    function driveIn() {
-      rest = restX();
-      if (reduce) { base = 1; paint(); return; }
-      var start = -(rest + width() + 60);
-      extra = start; base = 1; paint();
-      tween(start, 0, 2200, outQuart, function (v) { extra = v; }, function () { el.classList.add("show-tip"); setTimeout(function () { el.classList.remove("show-tip"); }, 2200); });
+    function start() { if (running || reduce || !visible) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+    function stop() { running = false; }
+    function setup() {
+      target = restX();
+      if (reduce) { carX = target; arrived = true; paint(); return; }
+      carX = -geo().cw - 40; arrived = false; paint();
+      cruise = Math.max(70, geo().sw * 0.11);
+      start();
     }
-    if (doc.classList.contains("ready")) driveIn();
-    else new MutationObserver(function (m, o) { if (doc.classList.contains("ready")) { o.disconnect(); setTimeout(driveIn, 250); } }).observe(doc, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", function () { target = restX(); if (reduce || arrived) { carX = target; paint(); } });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); else stop(); }).observe(stage);
+    if (doc.classList.contains("ready")) setup();
+    else new MutationObserver(function (m, o) { if (doc.classList.contains("ready")) { o.disconnect(); setTimeout(setup, 200); } }).observe(doc, { attributes: true, attributeFilter: ["class"] });
     el.addEventListener("click", function () {
       if (reduce) return;
-      el.classList.remove("show-tip");
-      body.animate([{ transform: "none" }, { transform: "translateY(-2.5%) rotate(-.6deg)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
-      var d = Math.min(220, innerWidth * 0.18);
-      tween(0, d, 650, inOut, function (v) { extra = v; }, function () { tween(d, 0, 900, inOut, function (v) { extra = v; }); });
+      boost += cruise * 7;
+      el.style.setProperty("--beam", "1"); setTimeout(function () { el.style.setProperty("--beam", "0"); }, 900);
+      if (body.animate) body.animate([{ transform: "none" }, { transform: "translateY(-1.5%) rotate(-.8deg)" }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" });
     });
-    return { scrollTo: function (y) { scrollX = Math.min(y, innerHeight * 1.2) * 1.1; if (base === 1) paint(); } };
+    var lastY = window.scrollY;
+    return { scrollTo: function (y) { var d = Math.abs(y - lastY); lastY = y; boost = Math.min(boost + d * 6, cruise * 10); } };
   })();
 
   /* ---- buttons: ripple and magnetic pull ---- */
@@ -226,7 +228,7 @@
   var tabs = $(".tabs");
   if (tabs) {
     var pill = $(".tab-pill", tabs), list = $("#car-list");
-    function movePill(t) { pill.style.left = t.offsetLeft + "px"; pill.style.width = t.offsetWidth + "px"; }
+    function movePill(t) { pill.style.left = t.offsetLeft + "px"; pill.style.width = t.offsetWidth + "px"; pill.style.top = t.offsetTop + "px"; pill.style.height = t.offsetHeight + "px"; }
     function show(g) {
       $$(".tab", tabs).forEach(function (t) { var on = t.getAttribute("data-filter") === g; t.classList.toggle("is-on", on); if (on) movePill(t); });
       $$(".car", list).forEach(function (c) {

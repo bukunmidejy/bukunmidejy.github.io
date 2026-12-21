@@ -189,12 +189,12 @@ def car_card(c, compact=False):
         rows = "".join(f'<tr><th scope="row">{t}</th>' + "".join(f"<td>{k(v)}</td>" for v in ps) + "</tr>" for t, ps in c["tiers"])
         tiers = f'<table class="tiers"><thead>{head_row}</thead><tbody>{rows}</tbody></table>'
     thumbs = ""
-    if not compact and len(c["photos"]) > 1:
-        thumbs = '<div class="car-thumbs">' + "".join(img(p, f'{car_title(c)}, another view', w=200, h=150) for p in c["photos"][1:]) + "</div>"
+    if len(c["photos"]) > 1:
+        thumbs = f'<span class="car-count">{len(c["photos"])} photos</span>'
     yr = f'<span class="car-year">{e(c["year"])}</span>' if c["year"] else ""
     gal = ",".join(c["photos"])
     return f"""<article class="car" id="{c['id']}" data-group="{c['group']}" data-gallery="{gal}" data-title="{e(car_title(c))}" data-reveal>
-  <div class="car-media" data-tilt>{pic}{'<button class="car-zoom" type="button" aria-label="See photos of ' + e(car_title(c)) + '">' + ICON['plus'] + '</button>' if c['photos'] else ''}</div>{thumbs}
+  <div class="car-media" data-tilt>{pic}{'<button class="car-zoom" type="button" aria-label="See photos of ' + e(car_title(c)) + '">' + ICON['plus'] + '</button>' if c['photos'] else ''}{thumbs}</div>
   <div class="car-body">
     <h3 class="car-name">{e(c['name'])} {yr}</h3>
     <p class="car-line">{e(c['line'])}</p>
@@ -252,6 +252,9 @@ def write(path, content):
 BY_ID = {c["id"]: c for c in CARS}
 
 # ---- pages -----------------------------------------------------------------
+SKY_FAR = "M0 220 L0 200 L0 141 L46 141 L46 92 L76 92 L76 75 L79 84 L79 92 L80 156 L119 156 L119 142 L122 147 L122 156 L120 90 L151 90 L157 132 L190 132 L194 87 L223 87 L223 155 L263 155 L264 107 L308 107 L308 98 L311 90 L311 107 L310 147 L347 147 L352 113 L390 113 L390 94 L393 104 L393 113 L394 81 L423 81 L423 63 L426 65 L426 81 L426 101 L472 101 L475 122 L524 122 L524 112 L527 103 L527 122 L530 150 L571 150 L575 117 L632 117 L634 145 L664 145 L665 141 L712 141 L715 151 L743 151 L747 117 L793 117 L797 86 L854 86 L854 126 L885 126 L890 153 L920 153 L922 124 L976 124 L981 158 L1029 158 L1031 82 L1067 82 L1067 74 L1070 71 L1070 82 L1073 144 L1117 144 L1120 97 L1171 97 L1171 82 L1174 83 L1174 97 L1175 143 L1218 143 L1200 200 L1200 220 Z"
+SKY_NEAR = "M0 220 L0 210 L0 164 L50 164 L55 160 L113 160 L119 139 L189 139 L190 157 L262 157 L262 149 L265 149 L265 157 L264 163 L341 163 L341 143 L344 143 L344 163 L342 146 L396 146 L396 127 L399 126 L399 146 L399 162 L478 162 L478 149 L481 146 L481 162 L481 183 L565 183 L567 181 L608 181 L608 139 L655 139 L658 155 L708 155 L711 181 L782 181 L782 173 L785 166 L785 181 L788 186 L843 186 L844 139 L927 139 L933 133 L1021 133 L1026 183 L1070 183 L1074 178 L1138 178 L1139 164 L1213 164 L1200 210 L1200 220 Z"
+
 def split_words(text):
     """Wraps each word so the headline can rise in word by word."""
     out = []
@@ -274,36 +277,40 @@ def page_home():
             ("Trips out of Lagos", "Ask us. We'll give you a price for the trip.", "prado-2017")]
     use_html = "".join(f'<li class="use"><div class="use-img">{img(ph, "")}</div><div class="use-text"><h3>{a}</h3><p>{b}</p></div></li>' for a, b, ph in uses)
     body = f"""
-<section class="hero hero--road">
-  <div class="wrap hero-grid">
+<section class="hero hero--stage">
+  <div class="wrap hero-head">
     <div class="hero-copy">
       <p class="eyebrow hero-in" style="--d:.1s">Car and driver hire in Lagos</p>
       <h1 class="split">{split_words("Your ride in Lagos, booked in one message.")}</h1>
-      <p class="lead hero-in" style="--d:.7s">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
-      <div class="hero-actions hero-in" style="--d:.85s">
+    </div>
+    <div class="hero-aside">
+      <p class="lead hero-in" style="--d:.6s">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
+      <div class="hero-actions hero-in" style="--d:.75s">
         <a class="btn btn--shine" href="#book" data-magnetic>Book a ride {ICON['arrow']}</a>
         <a class="btn btn--ghost" href="/cars/" data-magnetic>See cars and prices</a>
       </div>
-      <ul class="trust hero-in" style="--d:1s">
-        <li>Price confirmed before you ride</li>
-        <li>Every car comes with a driver</li>
-        <li>Fast replies on WhatsApp</li>
-      </ul>
-    </div>
-    <div class="hero-side">
-      <div class="hero-card" data-parallax="0.05">{img("prado-2026", "Black Toyota Prado 2026", eager=True)}<span>Prado 2026</span></div>
-      <div class="hero-card hero-card--2" data-parallax="-0.08">{img("lexus-lx570-front", "Front of a black Lexus LX 570")}<span>Lexus LX 570</span></div>
     </div>
   </div>
-  <div class="road" aria-hidden="true">
-    <div class="road-line"></div>
-    <button class="roll" type="button" aria-label="Toyota Prado 2017. Tap to give it a spin">
-      <span class="roll-shadow"></span>
-      <img class="roll-body" src="/assets/img/roll/prado-2017-side.webp" alt="" width="760" height="328" fetchpriority="high">
-      <img class="roll-wheel roll-wheel--back" src="/assets/img/roll/wheel-0.webp" alt="" width="84" height="84">
-      <img class="roll-wheel roll-wheel--front" src="/assets/img/roll/wheel-1.webp" alt="" width="86" height="86">
-      <span class="roll-tip">Tap me</span>
-    </button>
+  <div class="wrap">
+    <div class="stage" aria-hidden="true">
+      <svg class="sky sky--far" viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="{SKY_FAR}"/></svg>
+      <svg class="sky sky--near" viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="{SKY_NEAR}"/></svg>
+      <div class="sun"></div>
+      <div class="asphalt"><div class="lane"></div><div class="kerb"></div></div>
+      <button class="roll" type="button" aria-label="Toyota Prado 2017. Tap to rev it">
+        <span class="roll-shadow"></span>
+        <span class="roll-beam"></span>
+        <img class="roll-body" src="/assets/img/roll/prado-2017-side.webp" alt="" width="760" height="328" fetchpriority="high">
+        <img class="roll-wheel roll-wheel--back" src="/assets/img/roll/wheel-0.webp" alt="" width="84" height="84">
+        <img class="roll-wheel roll-wheel--front" src="/assets/img/roll/wheel-1.webp" alt="" width="86" height="86">
+      </button>
+      <p class="stage-tag"><span class="dot"></span>Toyota Prado 2017 <a href="/cars/#prado-2017">See this car {ICON['arrow']}</a></p>
+    </div>
+    <ul class="trust hero-in" style="--d:1s">
+      <li>Price confirmed before you ride</li>
+      <li>Every car comes with a driver</li>
+      <li>Fast replies on WhatsApp</li>
+    </ul>
   </div>
 </section>
 
