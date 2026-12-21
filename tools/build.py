@@ -49,8 +49,11 @@ CARS = [
     dict(id="range-rover-2023", group="luxury", name="Range Rover", year="2023", prices=None,
          line="Our top ride, for weddings, guests and big moments.",
          photos=[], seats="4 passengers"),
+    dict(id="sprinter", group="groups", name="Mercedes-Benz Sprinter", year="", prices={6: 505000, 12: 825000},
+         line="Room for the whole group. Weddings, events, staff and airport runs.",
+         photos=[], seats=""),
 ]
-GROUPS = [("everyday", "Everyday"), ("electric", "Electric"), ("suv", "Prado SUVs"), ("luxury", "Luxury")]
+GROUPS = [("everyday", "Everyday"), ("electric", "Electric"), ("suv", "Prado SUVs"), ("luxury", "Luxury"), ("groups", "Groups")]
 TIER_HOURS = (2, 6, 8, 12)
 HOME_CARS = ["camry-2017", "prado-2023", "lexus-lx570", "electric"]
 
@@ -175,7 +178,7 @@ def img(name, alt, cls="", eager=False, w=810, h=608):
     return f'<img class="{cls}" src="/assets/img/cars/{name}.jpg" alt="{e(alt)}" width="{w}" height="{h}" {load} decoding="async">'
 
 def no_photo(c):
-    return f'<div class="car-noimg" role="img" aria-label="{e(car_title(c))}"><img src="/assets/img/logo/mark-cream.png" alt="" width="72" height="72" loading="lazy"><span>{e(c["name"])}</span><em>{e(c["year"])}</em></div>'
+    return f'<div class="car-noimg" role="img" aria-label="{e(car_title(c))}"><img src="/assets/img/logo/mark-cream.png" alt="" width="72" height="72" loading="lazy"><span>{e(c["name"])}</span>{f'<em>{e(c["year"])}</em>' if c["year"] else ""}</div>'
 
 def car_card(c, compact=False):
     pic = img(c["photos"][0], car_title(c)) if c["photos"] else no_photo(c)
@@ -258,7 +261,7 @@ def split_words(text):
     return " ".join(out)
 
 def marquee():
-    names = ["Toyota Camry", "Electric cars", "Toyota Prado", "Lexus LX 570", "Mercedes-Benz GLE 450", "Range Rover", "Airport pickups", "Weddings", "Business days", "Nights out"]
+    names = ["Toyota Camry", "Electric cars", "Toyota Prado", "Lexus LX 570", "Mercedes-Benz GLE 450", "Range Rover", "Mercedes-Benz Sprinter", "Airport pickups", "Weddings", "Business days", "Nights out"]
     item = "".join(f'<span>{n}</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy">' for n in names)
     return f'<div class="marquee" aria-hidden="true"><div class="marquee-track">{item}{item}</div></div>'
 
@@ -379,7 +382,7 @@ def page_cars():
 {booking_form("Ready to book?")}
 {gallery_dialog()}
 """
-    write("/cars/", head("Cars and prices | Zenvoy Mobility, Lagos", "See Zenvoy's cars and starting prices: electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570, Mercedes GLE 450 and Range Rover. Every car comes with a driver.", "/cars/") + header("/cars/") + body + footer())
+    write("/cars/", head("Cars and prices | Zenvoy Mobility, Lagos", "See Zenvoy's cars and starting prices: electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570, Mercedes GLE 450, Range Rover and Mercedes Sprinter. Every car comes with a driver.", "/cars/") + header("/cars/") + body + footer())
 
 def page_corporate():
     points = [("One contact", "Message one number for every ride. No more calling around for drivers."),
