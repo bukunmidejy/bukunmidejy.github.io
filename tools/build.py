@@ -223,7 +223,7 @@ def booking_form(title="Book a ride", intro="Fill this in and tap send. It opens
       </div>
       <div class="field"><label for="f-hours">How long</label><select id="f-hours" name="hours" required><option value="">Choose how long</option><option value="2">2 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="days">More than one day</option><option value="unsure">Not sure, help me choose</option></select></div>
       <p class="estimate" id="estimate" aria-live="polite" hidden></p>
-      <div class="field"><label for="f-from">Pickup place</label><input id="f-from" name="from" placeholder="For example: Lekki Phase 1, or Bodija in Ibadan" required maxlength="120"></div>
+      <div class="field"><label for="f-from">Pickup place</label><input id="f-from" name="from" placeholder="For example: Lekki Phase 1 or Bodija" required maxlength="120"></div>
       <div class="field"><label for="f-to">Where to <span class="opt">(optional)</span></label><input id="f-to" name="to" maxlength="120"></div>
       <div class="field"><label for="f-note">Anything else <span class="opt">(optional)</span></label><textarea id="f-note" name="note" rows="3" maxlength="400" placeholder="Number of people, flight number, number of days"></textarea></div>
       <p class="form-error" id="form-error" role="alert" hidden>Please fill in your name, car, date, pickup time, how long and pickup place.</p>
@@ -483,7 +483,7 @@ def page_contact():
     <a class="contact-card" href="tel:+{PHONE_INTL}">{ICON['phone']}<span>Call</span><strong>{PHONE_SHOW}</strong></a>
     <a class="contact-card" href="{INSTAGRAM}" target="_blank" rel="noopener">{ICON['ig']}<span>Instagram</span><strong>@ridezenvoy</strong></a>
     <a class="contact-card" href="{TIKTOK}" target="_blank" rel="noopener">{ICON['tt']}<span>TikTok</span><strong>@ridezenvoy</strong></a>
-    <a class="contact-card" href="mailto:{EMAIL}">{ICON['mail']}<span>Email</span><strong>{EMAIL}</strong></a>
+    <a class="contact-card" href="mailto:{EMAIL}">{ICON['mail']}<span>Email</span><strong>hellozenvoy<wbr>@gmail.com</strong></a>
   </div>
 </section>
 {booking_form()}
