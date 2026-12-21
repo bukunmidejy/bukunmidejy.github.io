@@ -89,6 +89,10 @@ ICON = {
 
 NAV = [("/cars/", "Cars"), ("/corporate/", "Corporate"), ("/faq/", "FAQ"), ("/contact/", "Contact")]
 
+GA_ID = "G-K4NLCDB1BT"
+GA_TAG = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","{GA_ID}");</script>"""
+
 def head(title, desc, path, extra=""):
     url = SITE + path
     return f"""<!DOCTYPE html>
@@ -96,6 +100,7 @@ def head(title, desc, path, extra=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{GA_TAG}
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
@@ -110,7 +115,7 @@ def head(title, desc, path, extra=""):
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=5">
+<link rel="stylesheet" href="/assets/css/site.css?v=6">
 <script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2600)</script>
 {extra}</head>
 """
@@ -167,7 +172,7 @@ def footer():
   <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos and Ibadan</span></div>
 </footer>
 <a class="float-wa" href="{WA_HELLO}" target="_blank" rel="noopener" aria-label="Chat with Zenvoy on WhatsApp">{ICON['wa']}</a>
-<script src="/assets/js/site.js?v=5" defer></script>
+<script src="/assets/js/site.js?v=6" defer></script>
 </body>
 </html>
 """
