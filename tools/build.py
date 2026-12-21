@@ -64,6 +64,9 @@ ICON = {
  "ig": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>',
  "tt": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.1-2.8V9a6.3 6.3 0 1 0 5.4 6.2V8.6a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg>',
  "mail": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ "plus": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ "left": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ "right": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  "arrow": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 }
 
@@ -91,13 +94,17 @@ def head(title, desc, path, extra=""):
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=2">
+<link rel="stylesheet" href="/assets/css/site.css?v=3">
+<script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2600)</script>
 {extra}</head>
 """
 
 def header(active):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == active else ""}>{t}</a>' for h, t in NAV)
     return f"""<body>
+<div class="curtain" aria-hidden="true"><img src="/assets/img/logo/mark-cream.png" alt="" width="84" height="83"><svg class="curtain-road" viewBox="0 0 200 4"><line x1="0" y1="2" x2="200" y2="2"/></svg></div>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-row">
@@ -140,10 +147,11 @@ def footer():
       </ul>
     </div>
   </div>
+  <div class="wrap footer-big" aria-hidden="true" data-reveal>ZENVOY</div>
   <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos</span></div>
 </footer>
 <a class="float-wa" href="{WA_HELLO}" target="_blank" rel="noopener" aria-label="Chat with Zenvoy on WhatsApp">{ICON['wa']}</a>
-<script src="/assets/js/site.js?v=2" defer></script>
+<script src="/assets/js/site.js?v=3" defer></script>
 </body>
 </html>
 """
@@ -164,8 +172,9 @@ def car_card(c, compact=False):
     if not compact and len(c["photos"]) > 1:
         thumbs = '<div class="car-thumbs">' + "".join(img(p, f'{car_title(c)}, another view', w=200, h=150) for p in c["photos"][1:]) + "</div>"
     yr = f'<span class="car-year">{e(c["year"])}</span>'
-    return f"""<article class="car" id="{c['id']}">
-  <div class="car-media">{pic}{thumbs}</div>
+    gal = ",".join(c["photos"])
+    return f"""<article class="car" id="{c['id']}" data-group="{c['group']}" data-gallery="{gal}" data-title="{e(car_title(c))}" data-reveal>
+  <div class="car-media" data-tilt>{pic}{'<button class="car-zoom" type="button" aria-label="See photos of ' + e(car_title(c)) + '">' + ICON['plus'] + '</button>' if c['photos'] else ''}</div>{thumbs}
   <div class="car-body">
     <h3 class="car-name">{e(c['name'])} {yr}</h3>
     <p class="car-line">{e(c['line'])}</p>
@@ -221,56 +230,78 @@ def write(path, content):
 BY_ID = {c["id"]: c for c in CARS}
 
 # ---- pages -----------------------------------------------------------------
+def split_words(text):
+    """Wraps each word so the headline can rise in word by word."""
+    out = []
+    for i, w in enumerate(text.split(" ")):
+        out.append(f'<span class="w"><span style="--i:{i}">{w}</span></span>')
+    return " ".join(out)
+
+def marquee():
+    names = ["Toyota Camry", "Electric cars", "Toyota Prado", "Lexus LX 570", "Mercedes-Benz GLE 450", "Range Rover", "Airport pickups", "Weddings", "Business days", "Nights out"]
+    item = "".join(f'<span>{n}</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy">' for n in names)
+    return f'<div class="marquee" aria-hidden="true"><div class="marquee-track">{item}{item}</div></div>'
+
 def page_home():
-    cards = "\n".join(car_card(BY_ID[i], compact=True) for i in HOME_CARS)
-    uses = [("Airport pickups", "Landing in Lagos? Your driver waits for you at arrivals."),
-            ("Weddings and events", "Arrive looking good, and leave without stress."),
-            ("Business days", "Meetings across town with one car that stays with you."),
-            ("Nights out", "Concerts, dinners and parties. Your ride is outside when you are ready."),
-            ("Guests and family", "Visitors in town? We move them around Lagos for you."),
-            ("Trips out of Lagos", "Ask us. We'll give you a price for the trip.")]
-    use_html = "".join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in uses)
+    cards = "\n".join(car_card(c, compact=True) for c in CARS)
+    uses = [("Airport pickups", "Landing in Lagos? Your driver waits for you at arrivals.", "lexus-lx570-front"),
+            ("Weddings and events", "Arrive looking good, and leave without stress.", "prado-2026"),
+            ("Business days", "Meetings across town with one car that stays with you.", "camry-2017"),
+            ("Nights out", "Concerts, dinners and parties. Your ride is outside when you are ready.", "prado-2023"),
+            ("Guests and family", "Visitors in town? We move them around Lagos for you.", "electric-mpv"),
+            ("Trips out of Lagos", "Ask us. We'll give you a price for the trip.", "prado-2017")]
+    use_html = "".join(f'<li class="use"><div class="use-img">{img(ph, "")}</div><div class="use-text"><h3>{a}</h3><p>{b}</p></div></li>' for a, b, ph in uses)
     body = f"""
-<section class="hero">
+<section class="hero hero--road">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Car and driver hire in Lagos</p>
-      <h1>Your ride in Lagos, booked in one message.</h1>
-      <p class="lead">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#book">Book a ride</a>
-        <a class="btn btn--ghost" href="/cars/">See cars and prices</a>
+      <p class="eyebrow hero-in" style="--d:.1s">Car and driver hire in Lagos</p>
+      <h1 class="split">{split_words("Your ride in Lagos, booked in one message.")}</h1>
+      <p class="lead hero-in" style="--d:.7s">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
+      <div class="hero-actions hero-in" style="--d:.85s">
+        <a class="btn btn--shine" href="#book" data-magnetic>Book a ride {ICON['arrow']}</a>
+        <a class="btn btn--ghost" href="/cars/" data-magnetic>See cars and prices</a>
       </div>
-      <ul class="trust">
+      <ul class="trust hero-in" style="--d:1s">
         <li>Price confirmed before you ride</li>
         <li>Every car comes with a driver</li>
         <li>Fast replies on WhatsApp</li>
       </ul>
     </div>
-    <div class="hero-media">
-      <picture>
-        <source media="(max-width: 899px)" srcset="/assets/img/cars/hero-prado-2026-wide.jpg">
-        <img src="/assets/img/cars/hero-prado-2026.jpg" alt="Black Toyota Prado 2026 parked in front of a white building" width="810" height="1012" fetchpriority="high">
-      </picture>
-      <p class="hero-tag"><span>Toyota Prado 2026</span><a href="/cars/#prado-2026">See this car {ICON['arrow']}</a></p>
+    <div class="hero-side">
+      <div class="hero-card" data-parallax="0.05">{img("prado-2026", "Black Toyota Prado 2026", eager=True)}<span>Prado 2026</span></div>
+      <div class="hero-card hero-card--2" data-parallax="-0.08">{img("lexus-lx570-front", "Front of a black Lexus LX 570")}<span>Lexus LX 570</span></div>
     </div>
+  </div>
+  <div class="road" aria-hidden="true">
+    <div class="road-line"></div>
+    <button class="roll" type="button" aria-label="Toyota Prado 2017. Tap to give it a spin">
+      <span class="roll-shadow"></span>
+      <img class="roll-body" src="/assets/img/roll/prado-2017-side.webp" alt="" width="760" height="328" fetchpriority="high">
+      <img class="roll-wheel roll-wheel--back" src="/assets/img/roll/wheel-0.webp" alt="" width="84" height="84">
+      <img class="roll-wheel roll-wheel--front" src="/assets/img/roll/wheel-1.webp" alt="" width="86" height="86">
+      <span class="roll-tip">Tap me</span>
+    </button>
   </div>
 </section>
 
-<section class="section">
+{marquee()}
+
+<section class="section" id="cars">
   <div class="wrap">
     <div class="section-head">
       <div><p class="eyebrow">Our cars</p><h2>Pick the ride that fits your day.</h2></div>
-      <a class="link" href="/cars/">All cars and prices {ICON['arrow']}</a>
+      <div class="rail-ctrl"><button class="rail-btn" type="button" data-rail="-1" aria-label="Previous cars">{ICON['left']}</button><button class="rail-btn" type="button" data-rail="1" aria-label="Next cars">{ICON['right']}</button></div>
     </div>
-    <div class="car-grid">{cards}</div>
   </div>
+  <div class="rail" tabindex="0" aria-label="Our cars, scroll sideways">{cards}</div>
+  <div class="wrap rail-foot"><div class="rail-bar"><span></span></div><a class="link" href="/cars/">All cars and prices {ICON['arrow']}</a></div>
 </section>
 
-<section class="section section--tint">
-  <div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">How it works</p><h2>Three steps. That's it.</h2></div></div>
-    <ol class="steps">
+<section class="section section--tint how">
+  <div class="wrap how-grid">
+    <div class="how-intro"><p class="eyebrow">How it works</p><h2>Three steps. That's it.</h2><p class="lead">From your first message to the moment your driver pulls up.</p></div>
+    <ol class="steps steps--road">
       <li><span class="step-n">1</span><h3>Pick a car</h3><p>Choose from electric cars, a Camry, Prados or luxury SUVs.</p></li>
       <li><span class="step-n">2</span><h3>Tell us when and where</h3><p>Send the date, time and pickup place with the form below or on WhatsApp.</p></li>
       <li><span class="step-n">3</span><h3>We confirm, you ride</h3><p>We send your price and car details. Your driver arrives on time.</p></li>
@@ -281,7 +312,7 @@ def page_home():
 <section class="section">
   <div class="wrap">
     <div class="section-head"><div><p class="eyebrow">What people book us for</p><h2>Wherever you are going in Lagos.</h2></div></div>
-    <ul class="uses">{use_html}</ul>
+    <ul class="uses uses--cards">{use_html}</ul>
   </div>
 </section>
 
@@ -290,29 +321,35 @@ def page_home():
 <section class="band">
   <div class="wrap band-row">
     <div><p class="eyebrow eyebrow--light">For companies</p><h2>Rides for your staff, guests and events.</h2><p>One contact for every ride your company needs.</p></div>
-    <a class="btn btn--light" href="/corporate/">Zenvoy for companies</a>
+    <a class="btn btn--light" href="/corporate/" data-magnetic>Zenvoy for companies {ICON['arrow']}</a>
   </div>
 </section>
+{gallery_dialog()}
 """
     write("/", head("Zenvoy Mobility | Car and driver hire in Lagos", "Book a car with a driver in Lagos on WhatsApp. Electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570 and luxury SUVs.", "/", jsonld()) + header("/") + body + footer())
 
+def gallery_dialog():
+    return f"""<dialog class="gallery" id="gallery" aria-label="Car photos">
+  <div class="gallery-top"><h2 class="gallery-title"></h2><button class="gallery-close" type="button" aria-label="Close">&times;</button></div>
+  <div class="gallery-track"></div>
+  <div class="gallery-nav"><button class="rail-btn" type="button" data-g="-1" aria-label="Previous photo">{ICON['left']}</button><span class="gallery-count"></span><button class="rail-btn" type="button" data-g="1" aria-label="Next photo">{ICON['right']}</button></div>
+  <a class="btn gallery-book" href="/contact/#book">Book this car</a>
+</dialog>"""
+
 def page_cars():
-    sections = ""
-    for g, title in GROUPS:
-        cards = "\n".join(car_card(c) for c in CARS if c["group"] == g)
-        sections += f'<section class="car-group" aria-labelledby="g-{g}"><h2 id="g-{g}">{title}</h2><div class="car-list">{cards}</div></section>\n'
-    jump = "".join(f'<a href="#g-{g}">{t}</a>' for g, t in GROUPS)
+    cards = "\n".join(car_card(c) for c in CARS)
+    tabs = '<button type="button" class="tab is-on" data-filter="all">All cars</button>' + "".join(f'<button type="button" class="tab" data-filter="{g}">{t}</button>' for g, t in GROUPS)
     body = f"""
-<section class="page-hero">
+<section class="page-hero page-hero--cars">
   <div class="wrap">
     <p class="eyebrow">Cars and prices</p>
-    <h1>Our cars</h1>
+    <h1 class="split">{split_words("Our cars")}</h1>
     <p class="lead">Every car comes with a driver. Prices are a starting point, and we confirm your exact price on WhatsApp before you ride.</p>
-    <nav class="jump" aria-label="Car groups">{jump}</nav>
+    <div class="tabs" role="toolbar" aria-label="Show cars">{tabs}<span class="tab-pill" aria-hidden="true"></span></div>
   </div>
 </section>
 <div class="wrap cars-page">
-{sections}
+  <div class="car-list" id="car-list">{cards}</div>
   <div class="notice">
     <h2>December prices are different</h2>
     <p>Prices go up in December. Message us for this month's price before you book.</p>
@@ -320,6 +357,7 @@ def page_cars():
   </div>
 </div>
 {booking_form("Ready to book?")}
+{gallery_dialog()}
 """
     write("/cars/", head("Cars and prices | Zenvoy Mobility, Lagos", "See Zenvoy's cars and starting prices: electric cars, Toyota Camry, Prado 2017, 2023 and 2026, Lexus LX 570, Mercedes GLE 450 and Range Rover. Every car comes with a driver.", "/cars/") + header("/cars/") + body + footer())
 
@@ -333,7 +371,7 @@ def page_corporate():
 <section class="page-hero">
   <div class="wrap narrow">
     <p class="eyebrow">For companies</p>
-    <h1>Rides for your team, handled.</h1>
+    <h1 class="split">{split_words("Rides for your team, handled.")}</h1>
     <p class="lead">Your team shouldn't spend the morning finding cars. Tell us who needs to go where, and we take care of it.</p>
     <div class="hero-actions">
       <a class="btn" href="{WA_CORP}" target="_blank" rel="noopener">{ICON['wa']}Talk to us on WhatsApp</a>
@@ -380,7 +418,7 @@ def page_faq():
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
     body = f"""
 <section class="page-hero">
-  <div class="wrap narrow"><p class="eyebrow">Questions</p><h1>Good to know</h1><p class="lead">Quick answers before you book. Still not sure? Message us.</p></div>
+  <div class="wrap narrow"><p class="eyebrow">Questions</p><h1 class="split">{split_words("Good to know")}</h1><p class="lead">Quick answers before you book. Still not sure? Message us.</p></div>
 </section>
 <section class="section section--tight"><div class="wrap narrow faq">{items}
   <div class="notice"><h2>Have another question?</h2><p>We reply fast on WhatsApp.</p><a class="btn btn--small" href="{WA_HELLO}" target="_blank" rel="noopener">{ICON['wa']}Message us</a></div>
@@ -391,7 +429,7 @@ def page_faq():
 def page_contact():
     body = f"""
 <section class="page-hero">
-  <div class="wrap narrow"><p class="eyebrow">Contact</p><h1>Book a ride or ask us anything.</h1><p class="lead">The fastest way to reach us is WhatsApp.</p></div>
+  <div class="wrap narrow"><p class="eyebrow">Contact</p><h1 class="split">{split_words("Book a ride or ask us anything.")}</h1><p class="lead">The fastest way to reach us is WhatsApp.</p></div>
 </section>
 <section class="section section--tight">
   <div class="wrap contact-grid">

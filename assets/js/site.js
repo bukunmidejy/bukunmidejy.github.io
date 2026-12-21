@@ -1,57 +1,290 @@
-/* Zenvoy: menu, and the booking form that opens WhatsApp with the details filled in. */
+/* Zenvoy website: motion and the booking form. No libraries. */
 (function () {
-  var btn = document.querySelector(".menu-btn"), nav = document.getElementById("nav");
-  if (btn && nav) {
-    btn.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    nav.addEventListener("click", function (ev) {
-      if (ev.target.closest("a")) { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
-    });
-  }
-  var y = document.querySelector("[data-year]"); if (y) y.textContent = new Date().getFullYear();
+  "use strict";
+  var doc = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
-  var form = document.getElementById("book-form");
-  if (!form) return;
-  var car = form.elements.car;
-  var pre = new URLSearchParams(location.search).get("car");
-  if (pre) for (var i = 0; i < car.options.length; i++) if (car.options[i].value === pre) car.selectedIndex = i;
-  var date = form.elements.date;
-  var t = new Date(); date.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  /* ---- arrival curtain: full on the first page, quick after that ---- */
+  if (reduce) doc.classList.add("no-curtain");
+  if (store("zv-seen")) doc.classList.add("quick");
+  store("zv-seen", "1");
+  function arrive() { setTimeout(function () { doc.classList.add("ready"); }, doc.classList.contains("quick") ? 60 : 900); }
+  if (document.readyState === "complete") arrive(); else window.addEventListener("load", arrive);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { doc.classList.remove("leaving"); doc.classList.add("ready"); } });
 
-  function niceDate(v) {
-    if (!v) return "";
-    var p = v.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
-    return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  }
-  function niceTime(v) {
-    if (!v) return "";
-    var p = v.split(":"), h = +p[0], m = p[1], ap = h >= 12 ? "pm" : "am";
-    h = h % 12 || 12; return h + ":" + m + " " + ap;
-  }
-  form.addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var need = ["name", "car", "date", "time", "from"], ok = true;
-    need.forEach(function (n) {
-      var el = form.elements[n], bad = !el.value.trim();
-      el.classList.toggle("invalid", bad); el.setAttribute("aria-invalid", bad ? "true" : "false");
-      if (bad && ok) { el.focus(); ok = false; }
-    });
-    document.getElementById("form-error").hidden = ok;
-    if (!ok) return;
-    var f = form.elements, carText = car.options[car.selectedIndex].text;
-    var lines = [
-      "Hi Zenvoy, I'd like to book a ride.", "",
-      "Name: " + f.name.value.trim(),
-      "Car: " + carText,
-      "Date: " + niceDate(f.date.value),
-      "Pickup time: " + niceTime(f.time.value),
-      "Pickup place: " + f.from.value.trim()
-    ];
-    if (f.to.value.trim()) lines.push("Going to: " + f.to.value.trim());
-    if (f.note.value.trim()) lines.push("Note: " + f.note.value.trim());
-    var url = "https://wa.me/" + form.getAttribute("data-phone") + "?text=" + encodeURIComponent(lines.join("\n"));
-    window.open(url, "_blank", "noopener") || (location.href = url);
+  /* ---- leaving: curtain drops, then the next page loads ---- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a || reduce || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (a.target === "_blank" || a.hasAttribute("download")) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/^https?:/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; /* same page, maybe a #link */
+    e.preventDefault();
+    doc.classList.add("quick", "leaving");
+    setTimeout(function () { location.href = a.href; }, 480);
   });
+
+  /* ---- menu ---- */
+  var menuBtn = $(".menu-btn"), nav = $("#nav");
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  var yr = $("[data-year]"); if (yr) yr.textContent = new Date().getFullYear();
+
+  /* ---- reveal on scroll ---- */
+  var auto = [".section-head", ".car-list .car", ".rail .car", ".uses li", ".steps li", ".chips li", ".notice", ".qa", ".contact-card",
+              ".book-intro", ".form", ".band-row > *", ".corp-media", ".footer-grid > div", ".page-hero .lead", ".tabs", ".how-intro"];
+  auto.forEach(function (sel) {
+    $$(sel).forEach(function (el, i) {
+      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
+      if (!el.style.getPropertyValue("--rd")) el.style.setProperty("--rd", Math.min(i % 6, 5) * 0.08 + "s");
+    });
+  });
+  var revealEls = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else revealEls.forEach(function (el) { el.classList.add("in"); });
+
+  /* ---- scroll-driven bits: progress, header, parallax, road, steps ---- */
+  var header = $(".site-header"), progress = $(".progress");
+  var parallax = $$("[data-parallax]");
+  var steps = $(".steps--road");
+  var lastY = window.scrollY, ticking = false;
+  function onScroll() {
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    if (progress) progress.style.setProperty("--p", h > 0 ? (y / h).toFixed(4) : 0);
+    if (header) {
+      header.classList.toggle("is-scrolled", y > 10);
+      var hide = y > 160 && y > lastY && !(nav && nav.classList.contains("open"));
+      header.classList.toggle("is-hidden", hide);
+    }
+    lastY = y;
+    if (!reduce) {
+      parallax.forEach(function (el) { el.style.translate = "0 " + (y * parseFloat(el.getAttribute("data-parallax"))).toFixed(1) + "px"; });
+      if (car) car.scrollTo(y);
+    }
+    if (steps) {
+      var r = steps.getBoundingClientRect(), mid = innerHeight * 0.6;
+      var f = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+      steps.style.setProperty("--fill", f.toFixed(3));
+      $$("li", steps).forEach(function (li) { li.classList.toggle("lit", li.getBoundingClientRect().top < mid); });
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  /* ---- the rolling car ---- */
+  var car = (function () {
+    var el = $(".roll"); if (!el) return null;
+    var road = $(".road"), wheels = $$(".roll-wheel", el), body = $(".roll-body", el);
+    var R = 42, SRC_W = 760;            /* wheel radius and photo width in the original photo */
+    var rest = 0, base = -1, extra = 0, scrollX = 0, shown = -99999, raf = 0;
+    if (!reduce) el.style.setProperty("--x", "-120vw");
+    function width() { return el.getBoundingClientRect().width; }
+    function restX() { var w = road.clientWidth; return innerWidth < 900 ? (w - width()) / 2 : Math.max(20, w - width() - Math.max(40, (w - 1160) / 2 + 20)); }
+    function paint() {
+      var x = rest * base + extra + scrollX;
+      var scale = width() / SRC_W;
+      var deg = (x / scale) / R * 57.2958;
+      el.style.setProperty("--x", x.toFixed(1) + "px");
+      wheels.forEach(function (w) { w.style.setProperty("--spin", deg.toFixed(1) + "deg"); });
+      road.style.setProperty("--road", (-x * 0.35).toFixed(1) + "px");
+      var moving = Math.abs(x - shown) > 0.5; shown = x;
+      el.style.setProperty("--bob", moving ? "running" : "paused");
+    }
+    function tween(from, to, ms, ease, set, done) {
+      var t0 = performance.now();
+      cancelAnimationFrame(raf);
+      (function step(now) {
+        var t = Math.min(1, (now - t0) / ms);
+        set(from + (to - from) * ease(t)); paint();
+        if (t < 1) raf = requestAnimationFrame(step); else { paint(); if (done) done(); }
+      })(t0);
+    }
+    var outQuart = function (t) { return 1 - Math.pow(1 - t, 4); };
+    var inOut = function (t) { return t < .5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; };
+    function place() { rest = restX(); if (base === 1) paint(); }
+    window.addEventListener("resize", place);
+    function driveIn() {
+      rest = restX();
+      if (reduce) { base = 1; paint(); return; }
+      var start = -(rest + width() + 60);
+      extra = start; base = 1; paint();
+      tween(start, 0, 2200, outQuart, function (v) { extra = v; }, function () { el.classList.add("show-tip"); setTimeout(function () { el.classList.remove("show-tip"); }, 2200); });
+    }
+    if (doc.classList.contains("ready")) driveIn();
+    else new MutationObserver(function (m, o) { if (doc.classList.contains("ready")) { o.disconnect(); setTimeout(driveIn, 250); } }).observe(doc, { attributes: true, attributeFilter: ["class"] });
+    el.addEventListener("click", function () {
+      if (reduce) return;
+      el.classList.remove("show-tip");
+      body.animate([{ transform: "none" }, { transform: "translateY(-2.5%) rotate(-.6deg)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+      var d = Math.min(220, innerWidth * 0.18);
+      tween(0, d, 650, inOut, function (v) { extra = v; }, function () { tween(d, 0, 900, inOut, function (v) { extra = v; }); });
+    });
+    return { scrollTo: function (y) { scrollX = Math.min(y, innerHeight * 1.2) * 1.1; if (base === 1) paint(); } };
+  })();
+
+  /* ---- buttons: ripple and magnetic pull ---- */
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest(".btn"); if (!b || reduce) return;
+    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), sp = document.createElement("span");
+    sp.className = "ripple"; sp.style.width = sp.style.height = s + "px";
+    sp.style.left = (e.clientX - r.left - s / 2) + "px"; sp.style.top = (e.clientY - r.top - s / 2) + "px";
+    b.appendChild(sp); setTimeout(function () { sp.remove(); }, 700);
+  });
+  if (fine && !reduce) {
+    $$("[data-magnetic]").forEach(function (b) {
+      b.addEventListener("pointermove", function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + "px," + ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px)";
+      });
+      b.addEventListener("pointerleave", function () { b.style.transform = ""; });
+    });
+    /* cursor ring */
+    var cur = $(".cursor"), cx = -100, cy = -100, tx = -100, ty = -100;
+    if (cur) {
+      document.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; doc.classList.add("has-cursor"); }, { passive: true });
+      document.addEventListener("pointerover", function (e) { cur.classList.toggle("is-hover", !!e.target.closest("a,button,select,input,textarea,summary,.car")); });
+      document.addEventListener("pointerleave", function () { doc.classList.remove("has-cursor"); });
+      (function loop() { cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; cur.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0)"; requestAnimationFrame(loop); })();
+    }
+    /* card tilt and light */
+    $$(".car").forEach(function (c) {
+      var m = $(".car-media", c);
+      c.addEventListener("pointerenter", function () { c.style.transition = "transform .18s ease-out, box-shadow .5s, border-color .3s, opacity .45s"; });
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        c.style.transform = "perspective(900px) rotateY(" + ((px - .5) * 6).toFixed(2) + "deg) rotateX(" + ((.5 - py) * 5).toFixed(2) + "deg) translateY(-4px)";
+        if (m) { m.style.setProperty("--mx", (px * 100).toFixed(0) + "%"); m.style.setProperty("--my", (py * 100).toFixed(0) + "%"); }
+      });
+      c.addEventListener("pointerleave", function () { c.style.transition = "transform .7s cubic-bezier(.22,1,.36,1), box-shadow .5s, border-color .3s, opacity .45s"; c.style.transform = ""; });
+    });
+  }
+
+  /* ---- car rail on the home page ---- */
+  var rail = $(".rail");
+  if (rail) {
+    var bar = $(".rail-bar"), prev = $('[data-rail="-1"]'), next = $('[data-rail="1"]');
+    function railUpdate() {
+      var max = rail.scrollWidth - rail.clientWidth, p = max > 0 ? rail.scrollLeft / max : 1;
+      if (bar) bar.style.setProperty("--rp", (0.15 + p * 0.85).toFixed(3));
+      if (prev) prev.disabled = rail.scrollLeft < 4;
+      if (next) next.disabled = rail.scrollLeft > max - 4;
+    }
+    rail.addEventListener("scroll", railUpdate, { passive: true }); railUpdate();
+    $$("[data-rail]").forEach(function (b) {
+      b.addEventListener("click", function () { var card = $(".car", rail); rail.scrollBy({ left: (+b.getAttribute("data-rail")) * (card ? card.offsetWidth + 20 : 300) * (innerWidth > 900 ? 2 : 1), behavior: reduce ? "auto" : "smooth" }); });
+    });
+    rail.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); rail.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * 320, behavior: "smooth" }); } });
+    if (fine) {
+      var down = false, sx = 0, sl = 0, moved = 0;
+      rail.addEventListener("pointerdown", function (e) { if (e.target.closest("a,button")) return; down = true; moved = 0; sx = e.clientX; sl = rail.scrollLeft; });
+      window.addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx; moved = Math.abs(dx); if (moved > 4) rail.classList.add("is-drag"); rail.scrollLeft = sl - dx; });
+      window.addEventListener("pointerup", function () { if (!down) return; down = false; setTimeout(function () { rail.classList.remove("is-drag"); }, 0); });
+    }
+  }
+
+  /* ---- cars page: filter tabs with a sliding pill ---- */
+  var tabs = $(".tabs");
+  if (tabs) {
+    var pill = $(".tab-pill", tabs), list = $("#car-list");
+    function movePill(t) { pill.style.left = t.offsetLeft + "px"; pill.style.width = t.offsetWidth + "px"; }
+    function show(g) {
+      $$(".tab", tabs).forEach(function (t) { var on = t.getAttribute("data-filter") === g; t.classList.toggle("is-on", on); if (on) movePill(t); });
+      $$(".car", list).forEach(function (c) {
+        var keep = g === "all" || c.getAttribute("data-group") === g;
+        if (keep) { c.classList.remove("is-gone"); requestAnimationFrame(function () { c.classList.remove("is-out"); c.classList.add("in"); }); }
+        else { c.classList.add("is-out"); setTimeout(function () { if (c.classList.contains("is-out")) c.classList.add("is-gone"); }, reduce ? 0 : 420); }
+      });
+    }
+    $$(".tab", tabs).forEach(function (t) { t.addEventListener("click", function () { show(t.getAttribute("data-filter")); }); });
+    requestAnimationFrame(function () { movePill($(".tab.is-on", tabs)); });
+    window.addEventListener("resize", function () { movePill($(".tab.is-on", tabs)); });
+    var hash = location.hash.slice(1), target = hash && document.getElementById(hash);
+    if (target && target.classList.contains("car")) setTimeout(function () { target.classList.add("in"); target.scrollIntoView({ block: "center" }); }, 300);
+  }
+
+  /* ---- photo gallery ---- */
+  var gal = $("#gallery");
+  if (gal && typeof gal.showModal === "function") {
+    var anyImg = $('img[src*="assets/img/cars/"]'), imgBase = anyImg ? anyImg.getAttribute("src").replace(/[^\/]+$/, "") : "/assets/img/cars/";
+    var track = $(".gallery-track", gal), count = $(".gallery-count", gal), title = $(".gallery-title", gal), book = $(".gallery-book", gal), n = 0;
+    function idx() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
+    function setCount() { count.textContent = (idx() + 1) + " / " + n; }
+    function open(card, start) {
+      var names = (card.getAttribute("data-gallery") || "").split(",").filter(Boolean); if (!names.length) return;
+      n = names.length; title.textContent = card.getAttribute("data-title");
+      var bl = $(".car-foot a", card); if (bl) book.setAttribute("href", bl.getAttribute("href"));
+      track.innerHTML = "";
+      names.forEach(function (nm) { var im = new Image(); im.src = imgBase + nm + ".jpg"; im.alt = card.getAttribute("data-title"); track.appendChild(im); });
+      gal.showModal();
+      requestAnimationFrame(function () { track.scrollLeft = (start || 0) * track.clientWidth; setCount(); });
+    }
+    track.addEventListener("scroll", setCount, { passive: true });
+    $$("[data-g]", gal).forEach(function (b) { b.addEventListener("click", function () { track.scrollTo({ left: (idx() + (+b.getAttribute("data-g"))) * track.clientWidth, behavior: "smooth" }); }); });
+    $(".gallery-close", gal).addEventListener("click", function () { gal.close(); });
+    gal.addEventListener("click", function (e) { if (e.target === gal) gal.close(); });
+    gal.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var b = $('[data-g="' + (e.key === "ArrowRight" ? 1 : -1) + '"]', gal); if (b) b.click(); } });
+    $$(".car").forEach(function (c) {
+      var z = $(".car-zoom", c); if (z) z.addEventListener("click", function () { open(c, 0); });
+      var mi = $(".car-media > img", c); if (mi) mi.addEventListener("click", function () { if (!(rail && rail.classList.contains("is-drag"))) open(c, 0); });
+      $$(".car-thumbs img", c).forEach(function (t, i) { t.addEventListener("click", function () { open(c, i + 1); }); });
+    });
+  }
+
+  /* ---- FAQ: smooth open and close ---- */
+  $$(".qa").forEach(function (d) {
+    var s = $("summary", d), p = $("p", d); if (!s || !p || reduce) return;
+    var wrap = document.createElement("div"); wrap.className = "qa-body"; p.parentNode.insertBefore(wrap, p); wrap.appendChild(p);
+    s.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (d.open) { wrap.style.height = wrap.scrollHeight + "px"; requestAnimationFrame(function () { wrap.style.height = "0px"; }); setTimeout(function () { d.open = false; wrap.style.height = ""; }, 450); }
+      else { d.open = true; wrap.style.height = "0px"; requestAnimationFrame(function () { wrap.style.height = wrap.scrollHeight + "px"; }); setTimeout(function () { wrap.style.height = ""; }, 460); }
+    });
+  });
+
+  /* ---- booking form: opens WhatsApp with the details filled in ---- */
+  var form = $("#book-form");
+  if (form) {
+    var car2 = form.elements.car;
+    var pre = new URLSearchParams(location.search).get("car");
+    if (pre) for (var i = 0; i < car2.options.length; i++) if (car2.options[i].value === pre) car2.selectedIndex = i;
+    var t = new Date();
+    form.elements.date.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    var niceDate = function (v) { if (!v) return ""; var p = v.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+    var niceTime = function (v) { if (!v) return ""; var p = v.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + " " + (h >= 12 ? "pm" : "am"); };
+    var err = $("#form-error"), sendBtn = $('button[type="submit"]', form), sendHTML = sendBtn.innerHTML;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var ok = true;
+      ["name", "car", "date", "time", "from"].forEach(function (nm) {
+        var el = form.elements[nm], bad = !el.value.trim();
+        el.classList.toggle("invalid", bad); el.setAttribute("aria-invalid", bad ? "true" : "false");
+        if (bad && ok) { el.focus(); ok = false; }
+      });
+      err.hidden = ok; if (!ok) { err.style.animation = "none"; void err.offsetWidth; err.style.animation = ""; return; }
+      var f = form.elements, lines = ["Hi Zenvoy, I'd like to book a ride.", "",
+        "Name: " + f.name.value.trim(), "Car: " + car2.options[car2.selectedIndex].text,
+        "Date: " + niceDate(f.date.value), "Pickup time: " + niceTime(f.time.value), "Pickup place: " + f.from.value.trim()];
+      if (f.to.value.trim()) lines.push("Going to: " + f.to.value.trim());
+      if (f.note.value.trim()) lines.push("Note: " + f.note.value.trim());
+      var url = "https://wa.me/" + form.getAttribute("data-phone") + "?text=" + encodeURIComponent(lines.join("\n"));
+      sendBtn.classList.add("is-sent"); sendBtn.textContent = "Opening WhatsApp\u2026";
+      setTimeout(function () { sendBtn.classList.remove("is-sent"); sendBtn.innerHTML = sendHTML; }, 3500);
+      var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url;
+    });
+  }
+
+  onScroll();
 })();

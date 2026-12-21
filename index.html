@@ -18,10 +18,14 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=2">
+<link rel="stylesheet" href="/assets/css/site.css?v=3">
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2600)</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://bukunmidejy.github.io/#business", "name": "Zenvoy Mobility", "description": "Car and driver hire in Lagos. Book electric cars, a Camry, Prados and luxury SUVs on WhatsApp.", "url": "https://bukunmidejy.github.io/", "telephone": "+2348107217858", "email": "hellozenvoy@gmail.com", "image": "https://bukunmidejy.github.io/assets/img/og-cover.jpg", "logo": "https://bukunmidejy.github.io/assets/img/logo/mark-forest.png", "priceRange": "₦₦₦", "areaServed": {"@type": "City", "name": "Lagos"}, "address": {"@type": "PostalAddress", "addressLocality": "Lagos", "addressCountry": "NG"}, "sameAs": ["https://www.instagram.com/ridezenvoy/", "https://www.tiktok.com/@ridezenvoy"]}</script>
 </head>
 <body>
+<div class="curtain" aria-hidden="true"><img src="/assets/img/logo/mark-cream.png" alt="" width="84" height="83"><svg class="curtain-road" viewBox="0 0 200 4"><line x1="0" y1="2" x2="200" y2="2"/></svg></div>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-row">
@@ -32,40 +36,50 @@
 </header>
 <main id="main">
 
-<section class="hero">
+<section class="hero hero--road">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Car and driver hire in Lagos</p>
-      <h1>Your ride in Lagos, booked in one message.</h1>
-      <p class="lead">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#book">Book a ride</a>
-        <a class="btn btn--ghost" href="/cars/">See cars and prices</a>
+      <p class="eyebrow hero-in" style="--d:.1s">Car and driver hire in Lagos</p>
+      <h1 class="split"><span class="w"><span style="--i:0">Your</span></span> <span class="w"><span style="--i:1">ride</span></span> <span class="w"><span style="--i:2">in</span></span> <span class="w"><span style="--i:3">Lagos,</span></span> <span class="w"><span style="--i:4">booked</span></span> <span class="w"><span style="--i:5">in</span></span> <span class="w"><span style="--i:6">one</span></span> <span class="w"><span style="--i:7">message.</span></span></h1>
+      <p class="lead hero-in" style="--d:.7s">Clean cars and calm drivers, from electric cars to Prados and luxury SUVs. Pick a car, tell us when, and we confirm on WhatsApp.</p>
+      <div class="hero-actions hero-in" style="--d:.85s">
+        <a class="btn btn--shine" href="#book" data-magnetic>Book a ride <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn--ghost" href="/cars/" data-magnetic>See cars and prices</a>
       </div>
-      <ul class="trust">
+      <ul class="trust hero-in" style="--d:1s">
         <li>Price confirmed before you ride</li>
         <li>Every car comes with a driver</li>
         <li>Fast replies on WhatsApp</li>
       </ul>
     </div>
-    <div class="hero-media">
-      <picture>
-        <source media="(max-width: 899px)" srcset="/assets/img/cars/hero-prado-2026-wide.jpg">
-        <img src="/assets/img/cars/hero-prado-2026.jpg" alt="Black Toyota Prado 2026 parked in front of a white building" width="810" height="1012" fetchpriority="high">
-      </picture>
-      <p class="hero-tag"><span>Toyota Prado 2026</span><a href="/cars/#prado-2026">See this car <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+    <div class="hero-side">
+      <div class="hero-card" data-parallax="0.05"><img class="" src="/assets/img/cars/prado-2026.jpg" alt="Black Toyota Prado 2026" width="810" height="608" fetchpriority="high" decoding="async"><span>Prado 2026</span></div>
+      <div class="hero-card hero-card--2" data-parallax="-0.08"><img class="" src="/assets/img/cars/lexus-lx570-front.jpg" alt="Front of a black Lexus LX 570" width="810" height="608" loading="lazy" decoding="async"><span>Lexus LX 570</span></div>
     </div>
+  </div>
+  <div class="road" aria-hidden="true">
+    <div class="road-line"></div>
+    <button class="roll" type="button" aria-label="Toyota Prado 2017. Tap to give it a spin">
+      <span class="roll-shadow"></span>
+      <img class="roll-body" src="/assets/img/roll/prado-2017-side.webp" alt="" width="760" height="328" fetchpriority="high">
+      <img class="roll-wheel roll-wheel--back" src="/assets/img/roll/wheel-0.webp" alt="" width="84" height="84">
+      <img class="roll-wheel roll-wheel--front" src="/assets/img/roll/wheel-1.webp" alt="" width="86" height="86">
+      <span class="roll-tip">Tap me</span>
+    </button>
   </div>
 </section>
 
-<section class="section">
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Toyota Camry</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Electric cars</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Toyota Prado</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Lexus LX 570</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Mercedes-Benz GLE 450</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Range Rover</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Airport pickups</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Weddings</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Business days</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Nights out</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Toyota Camry</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Electric cars</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Toyota Prado</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Lexus LX 570</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Mercedes-Benz GLE 450</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Range Rover</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Airport pickups</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Weddings</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Business days</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"><span>Nights out</span><img src="/assets/img/logo/mark-cream.png" alt="" width="22" height="22" loading="lazy"></div></div>
+
+<section class="section" id="cars">
   <div class="wrap">
     <div class="section-head">
       <div><p class="eyebrow">Our cars</p><h2>Pick the ride that fits your day.</h2></div>
-      <a class="link" href="/cars/">All cars and prices <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <div class="rail-ctrl"><button class="rail-btn" type="button" data-rail="-1" aria-label="Previous cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rail-btn" type="button" data-rail="1" aria-label="Next cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
-    <div class="car-grid"><article class="car" id="camry-2017">
-  <div class="car-media"><img class="" src="/assets/img/cars/camry-2017.jpg" alt="Toyota Camry 2017" width="810" height="608" loading="lazy" decoding="async"></div>
+  </div>
+  <div class="rail" tabindex="0" aria-label="Our cars, scroll sideways"><article class="car" id="camry-2017" data-group="everyday" data-gallery="camry-2017,camry-2017-rear" data-title="Toyota Camry 2017" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/camry-2017.jpg" alt="Toyota Camry 2017" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Toyota Camry 2017"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="car-body">
     <h3 class="car-name">Toyota Camry <span class="car-year">2017</span></h3>
     <p class="car-line">Smooth and easy. Good for meetings, errands and airport runs.</p>
@@ -73,8 +87,26 @@
     <div class="car-foot"><span class="price"><small>From</small> &#8358;135,000</span><a class="btn btn--small" href="/contact/?car=camry-2017#book">Book this car</a></div>
   </div>
 </article>
-<article class="car" id="prado-2023">
-  <div class="car-media"><img class="" src="/assets/img/cars/prado-2023.jpg" alt="Toyota Prado 2023" width="810" height="608" loading="lazy" decoding="async"></div>
+<article class="car" id="electric" data-group="everyday" data-gallery="electric-sedan,electric-mpv,electric-inside" data-title="Electric cars" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/electric-sedan.jpg" alt="Electric cars" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Electric cars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="car-body">
+    <h3 class="car-name">Electric cars <span class="car-year">Comfort, Executive, Premium</span></h3>
+    <p class="car-line">Quiet, cool and smooth. Pick the level that suits your day.</p>
+    
+    <div class="car-foot"><span class="price"><small>From</small> &#8358;29,000</span><a class="btn btn--small" href="/contact/?car=electric#book">Book this car</a></div>
+  </div>
+</article>
+<article class="car" id="prado-2017" data-group="suv" data-gallery="prado-2017,prado-2017-inside" data-title="Toyota Prado 2017" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/prado-2017.jpg" alt="Toyota Prado 2017" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Toyota Prado 2017"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="car-body">
+    <h3 class="car-name">Toyota Prado <span class="car-year">2017</span></h3>
+    <p class="car-line">Roomy, with screens in the back.</p>
+    
+    <div class="car-foot"><span class="price"><small>From</small> &#8358;170,000</span><a class="btn btn--small" href="/contact/?car=prado-2017#book">Book this car</a></div>
+  </div>
+</article>
+<article class="car" id="prado-2023" data-group="suv" data-gallery="prado-2023,prado-2023-inside" data-title="Toyota Prado 2023" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/prado-2023.jpg" alt="Toyota Prado 2023" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Toyota Prado 2023"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="car-body">
     <h3 class="car-name">Toyota Prado <span class="car-year">2023</span></h3>
     <p class="car-line">Spacious and comfortable for long Lagos days.</p>
@@ -82,8 +114,17 @@
     <div class="car-foot"><span class="price"><small>From</small> &#8358;225,000</span><a class="btn btn--small" href="/contact/?car=prado-2023#book">Book this car</a></div>
   </div>
 </article>
-<article class="car" id="lexus-lx570">
-  <div class="car-media"><img class="" src="/assets/img/cars/lexus-lx570.jpg" alt="Lexus LX 570 2019" width="810" height="608" loading="lazy" decoding="async"></div>
+<article class="car" id="prado-2026" data-group="suv" data-gallery="prado-2026,prado-2026-inside" data-title="Toyota Prado 2026" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/prado-2026.jpg" alt="Toyota Prado 2026" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Toyota Prado 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="car-body">
+    <h3 class="car-name">Toyota Prado <span class="car-year">2026</span></h3>
+    <p class="car-line">The newest Prado. Bold outside, modern inside.</p>
+    
+    <div class="car-foot"><span class="price price--ask">Ask for price</span><a class="btn btn--small" href="/contact/?car=prado-2026#book">Book this car</a></div>
+  </div>
+</article>
+<article class="car" id="lexus-lx570" data-group="luxury" data-gallery="lexus-lx570,lexus-lx570-front" data-title="Lexus LX 570 2019" data-reveal>
+  <div class="car-media" data-tilt><img class="" src="/assets/img/cars/lexus-lx570.jpg" alt="Lexus LX 570 2019" width="810" height="608" loading="lazy" decoding="async"><button class="car-zoom" type="button" aria-label="See photos of Lexus LX 570 2019"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="car-body">
     <h3 class="car-name">Lexus LX 570 <span class="car-year">2019</span></h3>
     <p class="car-line">Full luxury. Screens in the back. Made for VIP days.</p>
@@ -91,22 +132,31 @@
     <div class="car-foot"><span class="price"><small>From</small> &#8358;495,000</span><a class="btn btn--small" href="/contact/?car=lexus-lx570#book">Book this car</a></div>
   </div>
 </article>
-<article class="car" id="electric">
-  <div class="car-media"><img class="" src="/assets/img/cars/electric-sedan.jpg" alt="Electric cars" width="810" height="608" loading="lazy" decoding="async"></div>
+<article class="car" id="gle-450" data-group="luxury" data-gallery="" data-title="Mercedes-Benz GLE 450 2020" data-reveal>
+  <div class="car-media" data-tilt><div class="car-noimg" role="img" aria-label="Mercedes-Benz GLE 450 2020"><img src="/assets/img/logo/mark-cream.png" alt="" width="72" height="72" loading="lazy"><span>Mercedes-Benz GLE 450</span><em>2020</em></div></div>
   <div class="car-body">
-    <h3 class="car-name">Electric cars <span class="car-year">Comfort, Executive, Premium</span></h3>
-    <p class="car-line">Quiet, cool and smooth. Pick the level that suits your day.</p>
+    <h3 class="car-name">Mercedes-Benz GLE 450 <span class="car-year">2020</span></h3>
+    <p class="car-line">Sleek and powerful, for days that need to impress.</p>
     
-    <div class="car-foot"><span class="price"><small>From</small> &#8358;29,000</span><a class="btn btn--small" href="/contact/?car=electric#book">Book this car</a></div>
+    <div class="car-foot"><span class="price"><small>From</small> &#8358;480,000</span><a class="btn btn--small" href="/contact/?car=gle-450#book">Book this car</a></div>
+  </div>
+</article>
+<article class="car" id="range-rover-2023" data-group="luxury" data-gallery="" data-title="Range Rover 2023" data-reveal>
+  <div class="car-media" data-tilt><div class="car-noimg" role="img" aria-label="Range Rover 2023"><img src="/assets/img/logo/mark-cream.png" alt="" width="72" height="72" loading="lazy"><span>Range Rover</span><em>2023</em></div></div>
+  <div class="car-body">
+    <h3 class="car-name">Range Rover <span class="car-year">2023</span></h3>
+    <p class="car-line">Our top ride, for weddings, guests and big moments.</p>
+    
+    <div class="car-foot"><span class="price price--ask">Ask for price</span><a class="btn btn--small" href="/contact/?car=range-rover-2023#book">Book this car</a></div>
   </div>
 </article></div>
-  </div>
+  <div class="wrap rail-foot"><div class="rail-bar"><span></span></div><a class="link" href="/cars/">All cars and prices <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </section>
 
-<section class="section section--tint">
-  <div class="wrap">
-    <div class="section-head"><div><p class="eyebrow">How it works</p><h2>Three steps. That's it.</h2></div></div>
-    <ol class="steps">
+<section class="section section--tint how">
+  <div class="wrap how-grid">
+    <div class="how-intro"><p class="eyebrow">How it works</p><h2>Three steps. That's it.</h2><p class="lead">From your first message to the moment your driver pulls up.</p></div>
+    <ol class="steps steps--road">
       <li><span class="step-n">1</span><h3>Pick a car</h3><p>Choose from electric cars, a Camry, Prados or luxury SUVs.</p></li>
       <li><span class="step-n">2</span><h3>Tell us when and where</h3><p>Send the date, time and pickup place with the form below or on WhatsApp.</p></li>
       <li><span class="step-n">3</span><h3>We confirm, you ride</h3><p>We send your price and car details. Your driver arrives on time.</p></li>
@@ -117,7 +167,7 @@
 <section class="section">
   <div class="wrap">
     <div class="section-head"><div><p class="eyebrow">What people book us for</p><h2>Wherever you are going in Lagos.</h2></div></div>
-    <ul class="uses"><li><h3>Airport pickups</h3><p>Landing in Lagos? Your driver waits for you at arrivals.</p></li><li><h3>Weddings and events</h3><p>Arrive looking good, and leave without stress.</p></li><li><h3>Business days</h3><p>Meetings across town with one car that stays with you.</p></li><li><h3>Nights out</h3><p>Concerts, dinners and parties. Your ride is outside when you are ready.</p></li><li><h3>Guests and family</h3><p>Visitors in town? We move them around Lagos for you.</p></li><li><h3>Trips out of Lagos</h3><p>Ask us. We'll give you a price for the trip.</p></li></ul>
+    <ul class="uses uses--cards"><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/lexus-lx570-front.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Airport pickups</h3><p>Landing in Lagos? Your driver waits for you at arrivals.</p></div></li><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/prado-2026.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Weddings and events</h3><p>Arrive looking good, and leave without stress.</p></div></li><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/camry-2017.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Business days</h3><p>Meetings across town with one car that stays with you.</p></div></li><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/prado-2023.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Nights out</h3><p>Concerts, dinners and parties. Your ride is outside when you are ready.</p></div></li><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/electric-mpv.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Guests and family</h3><p>Visitors in town? We move them around Lagos for you.</p></div></li><li class="use"><div class="use-img"><img class="" src="/assets/img/cars/prado-2017.jpg" alt="" width="810" height="608" loading="lazy" decoding="async"></div><div class="use-text"><h3>Trips out of Lagos</h3><p>Ask us. We'll give you a price for the trip.</p></div></li></ul>
   </div>
 </section>
 
@@ -150,9 +200,15 @@
 <section class="band">
   <div class="wrap band-row">
     <div><p class="eyebrow eyebrow--light">For companies</p><h2>Rides for your staff, guests and events.</h2><p>One contact for every ride your company needs.</p></div>
-    <a class="btn btn--light" href="/corporate/">Zenvoy for companies</a>
+    <a class="btn btn--light" href="/corporate/" data-magnetic>Zenvoy for companies <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
 </section>
+<dialog class="gallery" id="gallery" aria-label="Car photos">
+  <div class="gallery-top"><h2 class="gallery-title"></h2><button class="gallery-close" type="button" aria-label="Close">&times;</button></div>
+  <div class="gallery-track"></div>
+  <div class="gallery-nav"><button class="rail-btn" type="button" data-g="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="gallery-count"></span><button class="rail-btn" type="button" data-g="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <a class="btn gallery-book" href="/contact/#book">Book this car</a>
+</dialog>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -183,9 +239,10 @@
       </ul>
     </div>
   </div>
+  <div class="wrap footer-big" aria-hidden="true" data-reveal>ZENVOY</div>
   <div class="wrap footer-base"><span>&copy; <span data-year>2026</span> Zenvoy Mobility, Lagos</span></div>
 </footer>
 <a class="float-wa" href="https://wa.me/2348107217858?text=Hi%20Zenvoy%2C%20I%27d%20like%20to%20book%20a%20ride." target="_blank" rel="noopener" aria-label="Chat with Zenvoy on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.23 8.23 0 0 1 8.24 8.24c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.17-.47-.29Z"/></svg></a>
-<script src="/assets/js/site.js?v=2" defer></script>
+<script src="/assets/js/site.js?v=3" defer></script>
 </body>
 </html>
