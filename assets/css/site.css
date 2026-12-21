@@ -469,3 +469,26 @@ html.js.ready .hero-card--2{animation-delay:.75s}
 .curtain{display:none}.js .curtain{display:grid}
 .js.quick .curtain{transition-duration:.6s}
 .js.quick .curtain img,.js.quick .curtain-road{display:none}
+
+/* hours on prices */
+.price em{display:block;font:500 .78rem/1.2 var(--sans);font-style:normal;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+table.tiers{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.tiers th,table.tiers td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.tiers th:first-child{text-align:left}
+table.tiers thead th{font:600 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+table.tiers thead th:not(:first-child)::after{content:"h"}
+table.tiers td{color:var(--forest);font-weight:600}
+table.tiers tbody th{font-weight:600}
+
+/* hours picker on each car */
+.hours{position:relative;display:flex;gap:2px;padding:4px;margin:0 0 16px;border-radius:999px;background:var(--cream-2);border:1px solid var(--line)}
+.hours button{position:relative;z-index:1;flex:1;min-height:40px;border:0;background:none;border-radius:999px;font:600 .9rem var(--sans);color:var(--ink);cursor:pointer;transition:color .3s}
+.hours button[aria-checked="true"]{color:var(--cream)}
+.hours-pill{position:absolute;z-index:0;top:4px;height:calc(100% - 8px);border-radius:999px;background:var(--forest);transition:left .45s var(--ease),width .45s var(--ease)}
+.price b{font:inherit;display:inline-block}
+.price b.tick{animation:tick .45s var(--ease)}
+@keyframes tick{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+table.tiers td,table.tiers thead th{transition:background .3s,color .3s}
+table.tiers .is-col{background:var(--sage-soft)}
+.estimate{margin:-4px 0 16px;padding:12px 14px;border-radius:10px;background:var(--sage-soft);color:var(--forest);font-weight:600;font-size:.95rem}
+.estimate small{display:block;font-weight:400;color:var(--muted);margin-top:2px}

@@ -16,43 +16,53 @@ INSTAGRAM = "https://www.instagram.com/ridezenvoy/"
 TIKTOK = "https://www.tiktok.com/@ridezenvoy"
 
 # ---- cars and prices ------------------------------------------------------
-# price: a number in naira shown as "From N..." on the site, or None to show "Ask for price".
+# prices: {hours: naira}. Visitors pick the hours and see that price. None shows "Ask for price".
+# tiers (electric only): Comfort, Executive and Premium prices for 2, 6, 8 and 12 hours.
+# 6-hour prices for the Camry, Prados, LX 570 and GLE were proposed Dec 21 (November 6h cost + about 10%).
 CARS = [
-    dict(id="camry-2017", group="everyday", name="Toyota Camry", year="2017", price=135000,
+    dict(id="camry-2017", group="everyday", name="Toyota Camry", year="2017", prices={6: 85000, 12: 135000},
          line="Smooth and easy. Good for meetings, errands and airport runs.",
          photos=["camry-2017", "camry-2017-rear"], seats="4 passengers"),
-    dict(id="electric", group="everyday", name="Electric cars", year="Comfort, Executive, Premium", price=29000,
+    dict(id="electric", group="everyday", name="Electric cars", year="Comfort, Executive, Premium", prices={2: 29000, 6: 81000, 8: 106000, 12: 150000},
          line="Quiet, cool and smooth. Pick the level that suits your day.",
          photos=["electric-sedan", "electric-mpv", "electric-inside"], seats="4 to 6 passengers",
-         tiers=[("Comfort", 29000), ("Executive", 44000), ("Premium", 57000)]),
-    dict(id="prado-2017", group="suv", name="Toyota Prado", year="2017", price=170000,
+         tiers=[("Comfort", (29000, 81000, 106000, 150000)), ("Executive", (44000, 118000, 155000, 225000)), ("Premium", (57000, 156000, 206000, 300000))],),
+    dict(id="prado-2017", group="suv", name="Toyota Prado", year="2017", prices={6: 105000, 12: 170000},
          line="Roomy, with screens in the back.",
          photos=["prado-2017", "prado-2017-inside"], seats="6 passengers"),
-    dict(id="prado-2023", group="suv", name="Toyota Prado", year="2023", price=225000,
+    dict(id="prado-2023", group="suv", name="Toyota Prado", year="2023", prices={6: 150000, 12: 225000},
          line="Spacious and comfortable for long Lagos days.",
          photos=["prado-2023", "prado-2023-inside"], seats="6 passengers"),
-    dict(id="prado-2026", group="suv", name="Toyota Prado", year="2026", price=None,
+    dict(id="prado-2026", group="suv", name="Toyota Prado", year="2026", prices=None,
          line="The newest Prado. Bold outside, modern inside.",
          photos=["prado-2026", "prado-2026-inside"], seats="6 passengers"),
-    dict(id="lexus-lx570", group="luxury", name="Lexus LX 570", year="2019", price=495000,
+    dict(id="lexus-lx570", group="luxury", name="Lexus LX 570", year="2019", prices={6: 275000, 12: 495000},
          line="Full luxury. Screens in the back. Made for VIP days.",
          photos=["lexus-lx570", "lexus-lx570-front"], seats="6 passengers"),
-    dict(id="gle-450", group="luxury", name="Mercedes-Benz GLE 450", year="2020", price=480000,
+    dict(id="gle-450", group="luxury", name="Mercedes-Benz GLE 450", year="2020", prices={6: 285000, 12: 480000},
          line="Sleek and powerful, for days that need to impress.",
          photos=[], seats="4 passengers"),
-    dict(id="range-rover-2023", group="luxury", name="Range Rover", year="2023", price=None,
+    dict(id="range-rover-2023", group="luxury", name="Range Rover", year="2023", prices=None,
          line="Our top ride, for weddings, guests and big moments.",
          photos=[], seats="4 passengers"),
 ]
 GROUPS = [("everyday", "Everyday rides"), ("suv", "Prado SUVs"), ("luxury", "Luxury")]
+TIER_HOURS = (2, 6, 8, 12)
 HOME_CARS = ["camry-2017", "prado-2023", "lexus-lx570", "electric"]
 
 # ---- helpers ---------------------------------------------------------------
 e = html.escape
 def naira(n): return "&#8358;" + f"{n:,}"
+def default_hours(c): return 12
 def price_html(c):
-    if c["price"] is None: return '<span class="price price--ask">Ask for price</span>'
-    return f'<span class="price"><small>From</small> {naira(c["price"])}</span>'
+    if not c["prices"]: return '<span class="price price--ask">Ask for price</span>'
+    h = default_hours(c)
+    return f'<span class="price"><small>From</small> <b data-price>{naira(c["prices"][h])}</b><em>for <span data-hours>{h}</span> hours</em></span>'
+def hours_picker(c):
+    if not c["prices"] or len(c["prices"]) < 2: return ""
+    h0 = default_hours(c)
+    btns = "".join(f'<button type="button" role="radio" aria-checked="{"true" if h == h0 else "false"}" data-h="{h}" data-p="{p}">{h}h</button>' for h, p in sorted(c["prices"].items()))
+    return f'<div class="hours" role="radiogroup" aria-label="Hours for {e(car_title(c))}">{btns}<span class="hours-pill" aria-hidden="true"></span></div>'
 def car_title(c): return f'{c["name"]} {c["year"]}' if c["year"][:1].isdigit() else c["name"]
 def wa(text): return f"https://wa.me/{PHONE_INTL}?text=" + urllib.parse.quote(text)
 WA_HELLO = wa("Hi Zenvoy, I'd like to book a ride.")
@@ -167,7 +177,10 @@ def car_card(c, compact=False):
     pic = img(c["photos"][0], car_title(c)) if c["photos"] else no_photo(c)
     tiers = ""
     if c.get("tiers") and not compact:
-        tiers = '<ul class="tiers">' + "".join(f'<li><span>{t}</span><span>From {naira(p)}</span></li>' for t, p in c["tiers"]) + "</ul>"
+        k = lambda n: "&#8358;" + f"{n // 1000}k"
+        head_row = '<tr><th scope="col">Hours</th>' + "".join(f'<th scope="col">{h}</th>' for h in TIER_HOURS) + "</tr>"
+        rows = "".join(f'<tr><th scope="row">{t}</th>' + "".join(f"<td>{k(v)}</td>" for v in ps) + "</tr>" for t, ps in c["tiers"])
+        tiers = f'<table class="tiers"><thead>{head_row}</thead><tbody>{rows}</tbody></table>'
     thumbs = ""
     if not compact and len(c["photos"]) > 1:
         thumbs = '<div class="car-thumbs">' + "".join(img(p, f'{car_title(c)}, another view', w=200, h=150) for p in c["photos"][1:]) + "</div>"
@@ -179,7 +192,8 @@ def car_card(c, compact=False):
     <h3 class="car-name">{e(c['name'])} {yr}</h3>
     <p class="car-line">{e(c['line'])}</p>
     {tiers}
-    <div class="car-foot">{price_html(c)}<a class="btn btn--small" href="/contact/?car={c['id']}#book">Book this car</a></div>
+    {hours_picker(c)}
+    <div class="car-foot">{price_html(c)}<a class="btn btn--small" href="/contact/?car={c['id']}{'&amp;hours=12' if c['prices'] else ''}#book" data-book>Book this car</a></div>
   </div>
 </article>"""
 
@@ -194,17 +208,19 @@ def booking_form(title="Book a ride", intro="Fill this in and tap send. It opens
       <p class="book-note">We reply with your price and confirm your car before the ride. Nothing is booked until you say yes.</p>
       <p class="book-alt">Prefer to talk? <a href="tel:+{PHONE_INTL}">Call {PHONE_SHOW}</a></p>
     </div>
-    <form class="form" id="book-form" novalidate data-phone="{PHONE_INTL}">
+    <form class="form" id="book-form" novalidate data-phone="{PHONE_INTL}" data-prices='{e(json.dumps({c["id"]: c["prices"] for c in CARS}))}'>
       <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required maxlength="60"></div>
       <div class="field"><label for="f-car">Car</label><select id="f-car" name="car" required>{opts}</select></div>
       <div class="field-row">
         <div class="field"><label for="f-date">Date</label><input id="f-date" name="date" type="date" required></div>
         <div class="field"><label for="f-time">Pickup time</label><input id="f-time" name="time" type="time" required></div>
       </div>
+      <div class="field"><label for="f-hours">How long</label><select id="f-hours" name="hours" required><option value="">Choose how long</option><option value="2">2 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="days">More than one day</option><option value="unsure">Not sure, help me choose</option></select></div>
+      <p class="estimate" id="estimate" aria-live="polite" hidden></p>
       <div class="field"><label for="f-from">Pickup place</label><input id="f-from" name="from" placeholder="For example: Lekki Phase 1, or MM Airport" required maxlength="120"></div>
       <div class="field"><label for="f-to">Where to <span class="opt">(optional)</span></label><input id="f-to" name="to" maxlength="120"></div>
-      <div class="field"><label for="f-note">Anything else <span class="opt">(optional)</span></label><textarea id="f-note" name="note" rows="3" maxlength="400" placeholder="Number of people, flight number, how many days"></textarea></div>
-      <p class="form-error" id="form-error" role="alert" hidden>Please fill in your name, car, date, pickup time and pickup place.</p>
+      <div class="field"><label for="f-note">Anything else <span class="opt">(optional)</span></label><textarea id="f-note" name="note" rows="3" maxlength="400" placeholder="Number of people, flight number, number of days"></textarea></div>
+      <p class="form-error" id="form-error" role="alert" hidden>Please fill in your name, car, date, pickup time, how long and pickup place.</p>
       <button class="btn btn--block" type="submit">{ICON['wa']}Send on WhatsApp</button>
     </form>
   </div>
@@ -344,7 +360,7 @@ def page_cars():
   <div class="wrap">
     <p class="eyebrow">Cars and prices</p>
     <h1 class="split">{split_words("Our cars")}</h1>
-    <p class="lead">Every car comes with a driver. Prices are a starting point, and we confirm your exact price on WhatsApp before you ride.</p>
+    <p class="lead">Every car comes with a driver. Pick the hours on a car to see its price. We confirm your exact price on WhatsApp before you ride.</p>
     <div class="tabs" role="toolbar" aria-label="Show cars">{tabs}<span class="tab-pill" aria-hidden="true"></span></div>
   </div>
 </section>
@@ -404,6 +420,7 @@ FAQ = [
     ("How do I book?", "Fill in the booking form or send us a message on WhatsApp. Tell us the car, the date, the pickup time and where to pick you up. We reply with your price and confirm your car."),
     ("Does every car come with a driver?", "Yes. Every Zenvoy car comes with a driver, so you just sit back and ride."),
     ("What does the price include?", "The car and a driver. We confirm your exact price before you ride, so there are no surprises."),
+    ("How many hours does a price cover?", "Pick the hours on any car to see its price. Most cars come in 6 or 12 hours, and electric cars also come in 2 and 8 hours. Need it for more than a day? Ask us."),
     ("Why do the prices say \u201cfrom\u201d?", "Your price depends on the car, how long you need it and where you are going. We give you the exact price on WhatsApp before you book."),
     ("Are prices different in December?", "Yes. Prices go up in December. Message us for this month's price."),
     ("How far ahead should I book?", "As early as you can, especially in December. If you need a car today, message us and we'll check what is free."),
