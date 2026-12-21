@@ -283,6 +283,13 @@
     });
   });
 
+  /* ---- visitor counts: tell Google Analytics about WhatsApp taps ---- */
+  function gaEvent(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, Object.assign({ transport_type: "beacon" }, params || {})); } catch (e) {} }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href*="wa.me"]');
+    if (a) gaEvent("whatsapp_click", { page: location.pathname });
+  });
+
   /* ---- booking form: opens WhatsApp with the details filled in ---- */
   var form = $("#book-form");
   if (form) {
@@ -325,6 +332,7 @@
         "Date: " + niceDate(f.date.value), "Pickup time: " + niceTime(f.time.value), "How long: " + (/^\d+$/.test(hoursSel.value) ? hoursSel.value + " hours" : hoursSel.options[hoursSel.selectedIndex].text), "Pickup place: " + f.from.value.trim()];
       if (f.to.value.trim()) lines.push("Going to: " + f.to.value.trim());
       if (f.note.value.trim()) lines.push("Note: " + f.note.value.trim());
+      gaEvent("booking_form_sent", { car: car2.value, city: city ? city.value : "Lagos" });
       var url = "https://wa.me/" + form.getAttribute("data-phone") + "?text=" + encodeURIComponent(lines.join("\n"));
       sendBtn.classList.add("is-sent"); sendBtn.textContent = "Opening WhatsApp\u2026";
       setTimeout(function () { sendBtn.classList.remove("is-sent"); sendBtn.innerHTML = sendHTML; }, 3500);
